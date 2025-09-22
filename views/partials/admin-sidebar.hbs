@@ -1,0 +1,111 @@
+<!-- Admin Sidebar -->
+<div class="admin-sidebar" id="adminSidebar">
+    <div class="admin-logo">
+        <i class="fas fa-warehouse"></i>
+        <span class="logo-text">Inventory Hub</span>
+        <button class="sidebar-toggle" id="sidebarToggle" title="Collapse Sidebar">
+            <i class="fas fa-angle-left"></i>
+        </button>
+    </div>
+    
+    <nav class="admin-nav">
+        <ul class="admin-nav-list">
+            <li class="admin-nav-item">
+                <a href="/admin" class="admin-nav-link {{#if isDashboard}}active{{/if}}" data-tooltip="Dashboard">
+                    <div class="admin-nav-link-content">
+                        <i class="fas fa-chart-line"></i>
+                        <span class="nav-text">Dashboard</span>
+                        <span class="nav-abbr">DAS</span>
+                    </div>
+                </a>
+            </li>
+            <li class="admin-nav-item">
+                <a href="/admin/products" class="admin-nav-link {{#if isProducts}}active{{/if}}" data-tooltip="Products">
+                    <div class="admin-nav-link-content">
+                        <i class="fas fa-boxes"></i>
+                        <span class="nav-text">Products</span>
+                        <span class="nav-abbr">PRO</span>
+                    </div>
+                    {{#if stats.lowStockProducts}}
+                    <span class="nav-badge">{{stats.lowStockProducts}}</span>
+                    {{/if}}
+                </a>
+            </li>
+            <li class="admin-nav-item">
+                <a href="/admin/categories" class="admin-nav-link {{#if isCategories}}active{{/if}}" data-tooltip="Categories">
+                    <div class="admin-nav-link-content">
+                        <i class="fas fa-tags"></i>
+                        <span class="nav-text">Categories</span>
+                        <span class="nav-abbr">CAT</span>
+                    </div>
+                    {{#if stats.totalCategories}}
+                    <span class="nav-badge">{{stats.totalCategories}}</span>
+                    {{/if}}
+                </a>
+            </li>
+            <li class="admin-nav-item">
+                <a href="/admin/orders" class="admin-nav-link {{#if isOrders}}active{{/if}}" data-tooltip="Orders">
+                    <div class="admin-nav-link-content">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span class="nav-text">Orders</span>
+                        <span class="nav-abbr">ORD</span>
+                    </div>
+                    {{#if stats.pendingOrders}}
+                    <span class="nav-badge">{{stats.pendingOrders}}</span>
+                    {{/if}}
+                </a>
+            </li>
+            <li class="admin-nav-item">
+                <a href="/admin/users" class="admin-nav-link {{#if isUsers}}active{{/if}}" data-tooltip="Users">
+                    <div class="admin-nav-link-content">
+                        <i class="fas fa-users"></i>
+                        <span class="nav-text">Users</span>
+                        <span class="nav-abbr">USR</span>
+                    </div>
+                    {{#if stats.totalUsers}}
+                    <span class="nav-badge">{{stats.totalUsers}}</span>
+                    {{/if}}
+                </a>
+            </li>
+            <li class="admin-nav-item">
+                <a href="/admin/products?stock=low-stock" class="admin-nav-link {{#if isStockAlerts}}active{{/if}}" data-tooltip="Stock Alerts">
+                    <div class="admin-nav-link-content">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span class="nav-text">Stock Alerts</span>
+                        <span class="nav-abbr">STO</span>
+                    </div>
+                    {{#if stats.lowStockProducts}}
+                    <span class="nav-badge">{{stats.lowStockProducts}}</span>
+                    {{/if}}
+                </a>
+            </li>
+            <li class="admin-nav-item">
+                <a href="/admin/images" class="admin-nav-link" data-tooltip="Homepage Images">
+                    <div class="admin-nav-link-content">
+                        <i class="fas fa-images"></i>
+                        <span class="nav-text">Images</span>
+                        <span class="nav-abbr">IMG</span>
+                    </div>
+                </a>
+            </li>
+            <li class="admin-nav-item">
+                <a href="/admin/settings" class="admin-nav-link {{#if isSettings}}active{{/if}}" data-tooltip="Settings">
+                    <div class="admin-nav-link-content">
+                        <i class="fas fa-cog"></i>
+                        <span class="nav-text">Settings</span>
+                        <span class="nav-abbr">SET</span>
+                    </div>
+                </a>
+            </li>
+            <li class="admin-nav-item">
+                <a href="/" class="admin-nav-link" data-tooltip="View Store">
+                    <div class="admin-nav-link-content">
+                        <i class="fas fa-store"></i>
+                        <span class="nav-text">View Store</span>
+                        <span class="nav-abbr">STR</span>
+                    </div>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>

@@ -1,0 +1,796 @@
+{{!-- Home Page Template --}}
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-background">
+        <div class="hero-overlay"></div>
+        <img src="{{homepageImages.heroBackground}}" alt="Shop Banner" class="hero-image" loading="lazy">
+    </div>
+    
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">Welcome to ShopCart</h1>
+                <p class="hero-subtitle">Discover amazing products at unbeatable prices</p>
+                <div class="hero-actions">
+                    <a href="/products" class="btn btn-primary btn-lg">
+                        <i class="fas fa-shopping-bag"></i>
+                        Shop Now
+                    </a>
+                    <a href="/categories" class="btn btn-outline btn-lg">
+                        <i class="fas fa-list"></i>
+                        Browse Categories
+                    </a>
+                </div>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <span class="stat-number">{{stats.totalProducts}}</span>
+                    <span class="stat-label">Products</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{stats.totalOrders}}</span>
+                    <span class="stat-label">Happy Customers</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{stats.totalCategories}}</span>
+                    <span class="stat-label">Categories</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features section-padding">
+    <div class="container">
+        <div class="row">
+            <div class="col-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <h3>Free Shipping</h3>
+                    <p>Free shipping on orders over $50. Fast and reliable delivery to your doorstep.</p>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-undo-alt"></i>
+                    </div>
+                    <h3>Easy Returns</h3>
+                    <p>30-day return policy. No questions asked. Your satisfaction is our priority.</p>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Secure Payments</h3>
+                    <p>Your payment information is always secure with our encrypted checkout process.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products Section -->
+{{#if featuredProducts}}
+<section class="featured-products section-padding">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Featured Products</h2>
+            <p class="section-subtitle">Handpicked items just for you</p>
+            <div class="section-actions">
+                <a href="/products?featured=true" class="btn btn-outline">View All Featured</a>
+            </div>
+        </div>
+        
+        <div class="products-grid grid-4">
+            {{#each featuredProducts}}
+            <div class="product-card card" data-product-id="{{_id}}">
+                <div class="product-image">
+                    <img src="{{#if images.[0].thumb}}{{images.[0].thumb}}{{else}}/images/placeholder.svg{{/if}}" 
+                         alt="{{#if images.[0].alt}}{{images.[0].alt}}{{else}}{{name}}{{/if}}" 
+                         loading="lazy"
+                         onerror="this.src='/images/placeholder.svg'">
+                    
+                    {{#if badge}}
+                    <span class="product-badge badge-{{badge.type}}">{{badge.text}}</span>
+                    {{/if}}
+                    
+                    <div class="product-overlay">
+                        <button class="btn btn-primary add-to-cart" 
+                                data-product-id="{{_id}}" 
+                                data-quantity="1">
+                            <i class="fas fa-cart-plus"></i>
+                            Add to Cart
+                        </button>
+                        <a href="/products/{{_id}}" class="btn btn-outline">
+                            <i class="fas fa-eye"></i>
+                            Quick View
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="product-info">
+                    <div class="product-category">
+                        <a href="/products?category={{category.slug}}">{{category.name}}</a>
+                    </div>
+                    <h3 class="product-name">
+                        <a href="/products/{{_id}}">{{name}}</a>
+                    </h3>
+                    <div class="product-rating">
+                        {{#each (range rating.average)}}
+                        <i class="fas fa-star"></i>
+                        {{/each}}
+                        {{#each (range (subtract 5 rating.average))}}
+                        <i class="far fa-star"></i>
+                        {{/each}}
+                        <span class="rating-count">({{rating.count}})</span>
+                    </div>
+                    <div class="product-price">
+                        {{#if onSale}}
+                        <span class="sale-price">${{price}}</span>
+                        <span class="original-price">${{comparePrice}}</span>
+                        <span class="discount-percent">{{discountPercent}}% OFF</span>
+                        {{else}}
+                        <span class="current-price">${{price}}</span>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+            {{/each}}
+        </div>
+    </div>
+</section>
+{{/if}}
+
+<!-- Sale Products Section -->
+{{#if saleProducts}}
+<section class="sale-products section-padding bg-secondary">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-fire text-error"></i>
+                Hot Deals
+            </h2>
+            <p class="section-subtitle">Limited time offers - Don't miss out!</p>
+            <div class="section-actions">
+                <a href="/products?sale=true" class="btn btn-primary">View All Deals</a>
+            </div>
+        </div>
+        
+        <div class="products-slider">
+            <div class="products-grid grid-4">
+                {{#each saleProducts}}
+                <div class="product-card card sale-card" data-product-id="{{_id}}">
+                    <div class="product-image">
+                        <img src="{{#if images.[0].thumb}}{{images.[0].thumb}}{{else}}/images/placeholder.svg{{/if}}" 
+                             alt="{{#if images.[0].alt}}{{images.[0].alt}}{{else}}{{name}}{{/if}}" 
+                             loading="lazy"
+                             onerror="this.src='/images/placeholder.svg'">
+                        
+                        <span class="product-badge badge-error">SALE</span>
+                        
+                        <div class="product-overlay">
+                            <button class="btn btn-primary add-to-cart" 
+                                    data-product-id="{{_id}}" 
+                                    data-quantity="1">
+                                <i class="fas fa-cart-plus"></i>
+                                Add to Cart
+                            </button>
+                            <a href="/products/{{_id}}" class="btn btn-outline">
+                                <i class="fas fa-eye"></i>
+                                Quick View
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="product-info">
+                        <div class="product-category">
+                            <a href="/products?category={{category.slug}}">{{category.name}}</a>
+                        </div>
+                        <h3 class="product-name">
+                            <a href="/products/{{_id}}">{{name}}</a>
+                        </h3>
+                        <div class="product-price">
+                            <span class="sale-price">${{price}}</span>
+                            <span class="original-price">${{comparePrice}}</span>
+                            <span class="discount-percent">{{discountPercent}}% OFF</span>
+                        </div>
+                        <div class="sale-timer" data-end-date="{{saleEndDate}}">
+                            <span class="timer-label">Ends in:</span>
+                            <div class="countdown">
+                                <span class="time-unit">
+                                    <span class="time-value" data-time="days">00</span>
+                                    <span class="time-label">Days</span>
+                                </span>
+                                <span class="time-unit">
+                                    <span class="time-value" data-time="hours">00</span>
+                                    <span class="time-label">Hours</span>
+                                </span>
+                                <span class="time-unit">
+                                    <span class="time-value" data-time="minutes">00</span>
+                                    <span class="time-label">Min</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {{/each}}
+            </div>
+        </div>
+    </div>
+</section>
+{{/if}}
+
+<!-- Categories Section -->
+{{#if categories}}
+<section class="categories section-padding">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Shop by Category</h2>
+            <p class="section-subtitle">Explore our wide range of product categories</p>
+        </div>
+        
+        <div class="categories-grid grid-3">
+            {{#each categories}}
+            <a href="/products?category={{slug}}" class="category-card card">
+                <div class="category-image">
+                    {{#if image}}
+                        <img src="{{image}}" alt="{{name}}" loading="lazy" onerror="this.src='/images/category-placeholder.svg'">
+                    {{else}}
+                        {{#each ../homepageImages.categoryImages}}
+                            {{#if (eq this.categoryId ../this._id)}}
+                                <img src="{{this.url}}" alt="{{../this.name}}" loading="lazy" onerror="this.src='/images/category-placeholder.svg'">
+                            {{/if}}
+                        {{else}}
+                            <img src="/images/category-placeholder.svg" alt="{{name}}" loading="lazy">
+                        {{/each}}
+                    {{/if}}
+                    <div class="category-overlay">
+                        <div class="category-info">
+                            <h3 class="category-name">{{name}}</h3>
+                            <p class="category-count">{{productCount}} Products</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {{/each}}
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="/categories" class="btn btn-outline btn-lg">
+                <i class="fas fa-th-large"></i>
+                View All Categories
+            </a>
+        </div>
+    </div>
+</section>
+{{/if}}
+
+<!-- Testimonials Section -->
+<section class="testimonials section-padding bg-secondary">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">What Our Customers Say</h2>
+            <p class="section-subtitle">Real feedback from real customers</p>
+        </div>
+        
+        <div class="testimonials-grid grid-3">
+            <div class="testimonial-card card">
+                <div class="testimonial-content">
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p>"Amazing quality products and super fast delivery. Will definitely shop here again!"</p>
+                </div>
+                <div class="testimonial-author">
+                    <img src="{{#if homepageImages.testimonialImages.[0].url}}{{homepageImages.testimonialImages.[0].url}}{{else}}/images/testimonial-1.jpg{{/if}}" 
+                         alt="{{#if homepageImages.testimonialImages.[0].name}}{{homepageImages.testimonialImages.[0].name}}{{else}}Sarah Johnson{{/if}}" 
+                         class="author-avatar" onerror="this.src='/images/avatar-placeholder.jpg'">
+                    <div class="author-info">
+                        <h4 class="author-name">{{#if homepageImages.testimonialImages.[0].name}}{{homepageImages.testimonialImages.[0].name}}{{else}}Sarah Johnson{{/if}}</h4>
+                        <p class="author-title">Verified Buyer</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial-card card">
+                <div class="testimonial-content">
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p>"Great customer service and easy returns. The website is very user-friendly too."</p>
+                </div>
+                <div class="testimonial-author">
+                    <img src="{{#if homepageImages.testimonialImages.[1].url}}{{homepageImages.testimonialImages.[1].url}}{{else}}/images/testimonial-2.jpg{{/if}}" 
+                         alt="{{#if homepageImages.testimonialImages.[1].name}}{{homepageImages.testimonialImages.[1].name}}{{else}}Mike Chen{{/if}}" 
+                         class="author-avatar" onerror="this.src='/images/avatar-placeholder.jpg'">
+                    <div class="author-info">
+                        <h4 class="author-name">{{#if homepageImages.testimonialImages.[1].name}}{{homepageImages.testimonialImages.[1].name}}{{else}}Mike Chen{{/if}}</h4>
+                        <p class="author-title">Verified Buyer</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial-card card">
+                <div class="testimonial-content">
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="far fa-star"></i>
+                    </div>
+                    <p>"Best prices I've found online. The product quality exceeded my expectations."</p>
+                </div>
+                <div class="testimonial-author">
+                    <img src="{{#if homepageImages.testimonialImages.[2].url}}{{homepageImages.testimonialImages.[2].url}}{{else}}/images/testimonial-3.jpg{{/if}}" 
+                         alt="{{#if homepageImages.testimonialImages.[2].name}}{{homepageImages.testimonialImages.[2].name}}{{else}}Emily Davis{{/if}}" 
+                         class="author-avatar" onerror="this.src='/images/avatar-placeholder.jpg'">
+                    <div class="author-info">
+                        <h4 class="author-name">{{#if homepageImages.testimonialImages.[2].name}}{{homepageImages.testimonialImages.[2].name}}{{else}}Emily Davis{{/if}}</h4>
+                        <p class="author-title">Verified Buyer</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Newsletter Section -->
+<section class="newsletter section-padding">
+    <div class="container">
+        <div class="newsletter-content">
+            <div class="newsletter-text">
+                <h2>Stay in the Loop</h2>
+                <p>Subscribe to get updates on new products, exclusive offers, and more!</p>
+            </div>
+            <form class="newsletter-form" id="home-newsletter-form">
+                <div class="form-group">
+                    <input type="email" 
+                           class="form-input newsletter-input" 
+                           placeholder="Enter your email address" 
+                           required>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i>
+                        Subscribe
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Custom styles for home page -->
+<style>
+.hero {
+    position: relative;
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    margin-bottom: var(--spacing-xl);
+}
+
+.hero-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.8) 0%, rgba(16, 185, 129, 0.6) 100%);
+    z-index: 1;
+}
+
+.hero-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    color: var(--text-inverse);
+    text-align: center;
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    font-weight: 700;
+    margin-bottom: var(--spacing-md);
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.hero-subtitle {
+    font-size: 1.25rem;
+    margin-bottom: var(--spacing-xl);
+    opacity: 0.9;
+}
+
+.hero-actions {
+    display: flex;
+    gap: var(--spacing-md);
+    justify-content: center;
+    margin-bottom: var(--spacing-xl);
+}
+
+.hero-stats {
+    display: flex;
+    gap: var(--spacing-xl);
+    justify-content: center;
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: var(--spacing-xs);
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.section-padding {
+    padding: var(--spacing-2xl) 0;
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+}
+
+.section-title {
+    font-size: 2.5rem;
+    margin-bottom: var(--spacing-sm);
+}
+
+.section-subtitle {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-md);
+}
+
+.features {
+    background-color: var(--bg-secondary);
+}
+
+.feature-card {
+    text-align: center;
+    padding: var(--spacing-xl);
+}
+
+.feature-icon {
+    width: 80px;
+    height: 80px;
+    background-color: var(--primary-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto var(--spacing-md);
+    color: var(--text-inverse);
+    font-size: 2rem;
+}
+
+.products-grid {
+    margin-bottom: var(--spacing-md);
+}
+
+.product-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-xl);
+}
+
+.product-image {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    aspect-ratio: 1;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.product-card:hover .product-image img {
+    transform: scale(1.05);
+}
+
+.product-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.product-card:hover .product-overlay {
+    opacity: 1;
+}
+
+.product-badge {
+    position: absolute;
+    top: var(--spacing-sm);
+    left: var(--spacing-sm);
+    z-index: 1;
+}
+
+.product-info {
+    padding: var(--spacing-md);
+}
+
+.product-category a {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.product-name a {
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.product-rating {
+    margin: var(--spacing-xs) 0;
+    color: var(--warning-color);
+}
+
+.product-price {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-weight: 600;
+}
+
+.sale-price {
+    color: var(--error-color);
+    font-size: 1.125rem;
+}
+
+.original-price {
+    text-decoration: line-through;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.discount-percent {
+    background: var(--error-color);
+    color: var(--text-inverse);
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+}
+
+.categories-grid a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.category-card {
+    overflow: hidden;
+    position: relative;
+    height: 200px;
+}
+
+.category-image {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.category-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.category-card:hover .category-image img {
+    transform: scale(1.1);
+}
+
+.category-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-inverse);
+    text-align: center;
+}
+
+.testimonials-grid {
+    gap: var(--spacing-lg);
+}
+
+.testimonial-card {
+    padding: var(--spacing-lg);
+}
+
+.testimonial-rating {
+    color: var(--warning-color);
+    margin-bottom: var(--spacing-md);
+}
+
+.testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-md);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--gray-200);
+}
+
+.author-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.newsletter {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    color: var(--text-inverse);
+}
+
+.newsletter-content {
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.newsletter-form .form-group {
+    display: flex;
+    gap: var(--spacing-sm);
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.newsletter-input {
+    flex: 1;
+    background: var(--bg-primary);
+    border-color: transparent;
+}
+
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .hero-actions {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .hero-stats {
+        flex-direction: column;
+        gap: var(--spacing-md);
+    }
+    
+    .newsletter-form .form-group {
+        flex-direction: column;
+    }
+}
+</style>
+
+<!-- Home page specific JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize countdown timers for sale products
+    const countdownElements = document.querySelectorAll('.sale-timer');
+    
+    countdownElements.forEach(timer => {
+        const endDate = new Date(timer.dataset.endDate);
+        
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = endDate.getTime() - now;
+            
+            if (distance < 0) {
+                timer.innerHTML = '<span class="expired">Sale Ended</span>';
+                return;
+            }
+            
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            
+            timer.querySelector('[data-time="days"]').textContent = days.toString().padStart(2, '0');
+            timer.querySelector('[data-time="hours"]').textContent = hours.toString().padStart(2, '0');
+            timer.querySelector('[data-time="minutes"]').textContent = minutes.toString().padStart(2, '0');
+        }
+        
+        updateCountdown();
+        setInterval(updateCountdown, 60000); // Update every minute
+    });
+    
+    // Newsletter form submission
+    const newsletterForm = document.getElementById('home-newsletter-form');
+    if (newsletterForm) {
+        newsletterForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = this.querySelector('input[type="email"]').value;
+            const button = this.querySelector('button[type="submit"]');
+            const originalText = button.innerHTML;
+            
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Subscribing...';
+            button.disabled = true;
+            
+            try {
+                const response = await fetch('/api/newsletter/subscribe', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email })
+                });
+                
+                if (response.ok) {
+                    App.showNotification('Successfully subscribed to newsletter!', 'success');
+                    this.reset();
+                } else {
+                    throw new Error('Subscription failed');
+                }
+            } catch (error) {
+                App.showNotification('Failed to subscribe. Please try again.', 'error');
+            } finally {
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        });
+    }
+});
+</script>

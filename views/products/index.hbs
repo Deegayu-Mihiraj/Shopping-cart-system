@@ -1,0 +1,439 @@
+{{!-- Products Listing Page --}}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <div class="page-title">
+            <h1>
+                {{#if activeFilters.search}}
+                Search Results for "{{activeFilters.search}}"
+                {{else if activeFilters.category}}
+                {{#each categories}}
+                    {{#if (eq slug ../activeFilters.category)}}{{name}}{{/if}}
+                {{/each}}
+                {{else}}
+                All Products
+                {{/if}}
+            </h1>
+            <p class="page-subtitle">{{totalCount}} product{{#unless (eq totalCount 1)}}s{{/unless}} found</p>
+        </div>
+        
+        {{#if activeFilters.search}}
+        <div class="search-info">
+            <span class="search-query">Showing results for: <strong>"{{activeFilters.search}}"</strong></span>
+            <a href="/products" class="btn btn-outline btn-sm">Clear Search</a>
+        </div>
+        {{/if}}
+    </div>
+</div>
+
+<!-- Filters and Sorting -->
+<div class="products-controls">
+    <div class="container">
+        <div class="controls-wrapper">
+            <!-- Mobile Filter Toggle -->
+            <button class="btn btn-outline mobile-filter-toggle" data-action="toggle-filters">
+                <i class="fas fa-filter"></i>
+                Filters
+            </button>
+            
+            <!-- Sort Dropdown -->
+            <div class="sort-controls">
+                <label for="sort-select">Sort by:</label>
+                <select id="sort-select" class="form-select" onchange="updateSort(this.value)">
+                    <option value="" {{#unless activeFilters.sort}}selected{{/unless}}>Default</option>
+                    <option value="name" {{#if (eq activeFilters.sort "name")}}selected{{/if}}>Name A-Z</option>
+                    <option value="price-low" {{#if (eq activeFilters.sort "price-low")}}selected{{/if}}>Price: Low to High</option>
+                    <option value="price-high" {{#if (eq activeFilters.sort "price-high")}}selected{{/if}}>Price: High to Low</option>
+                    <option value="rating" {{#if (eq activeFilters.sort "rating")}}selected{{/if}}>Highest Rated</option>
+                    <option value="newest" {{#if (eq activeFilters.sort "newest")}}selected{{/if}}>Newest First</option>
+                </select>
+            </div>
+            
+            <!-- View Toggle -->
+            <div class="view-toggle">
+                <button class="view-btn active" data-view="grid">
+                    <i class="fas fa-th"></i>
+                </button>
+                <button class="view-btn" data-view="list">
+                    <i class="fas fa-list"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="products-container">
+    <div class="container">
+        <div class="row">
+            <!-- Sidebar Filters -->
+            <div class="col-3 filters-sidebar">
+                <div class="filters-panel">
+                    <h3 class="filters-title">
+                        <i class="fas fa-filter"></i>
+                        Filters
+                    </h3>
+                    
+                    <!-- Search Filter -->
+                    <div class="filter-group">
+                        <label class="filter-label">Search Products</label>
+                        <div class="search-filter">
+                            <input type="text" 
+                                   class="form-input" 
+                                   id="search-filter"
+                                   placeholder="Search products..."
+                                   value="{{activeFilters.search}}"
+                                   onkeypress="handleSearchKeypress(event)">
+                            <button class="btn btn-primary btn-sm" onclick="applySearch()">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Category Filter -->
+                    <div class="filter-group">
+                        <label class="filter-label">Categories</label>
+                        <div class="category-filters">
+                            <label class="filter-checkbox">
+                                <input type="radio" 
+                                       name="category" 
+                                       value="" 
+                                       {{#unless activeFilters.category}}checked{{/unless}}
+                                       onchange="updateCategory(this.value)">
+                                <span class="checkmark"></span>
+                                All Categories
+                            </label>
+                            {{#each categories}}
+                            <label class="filter-checkbox">
+                                <input type="radio" 
+                                       name="category" 
+                                       value="{{slug}}" 
+                                       {{#if (eq slug ../activeFilters.category)}}checked{{/if}}
+                                       onchange="updateCategory(this.value)">
+                                <span class="checkmark"></span>
+                                {{name}}
+                            </label>
+                            {{/each}}
+                        </div>
+                    </div>
+                    
+                    <!-- Price Range Filter -->
+                    <div class="filter-group">
+                        <label class="filter-label">Price Range</label>
+                        <div class="price-range">
+                            <input type="number" 
+                                   class="form-input price-input" 
+                                   placeholder="Min"
+                                   id="min-price"
+                                   value="{{activeFilters.minPrice}}"
+                                   onchange="updatePriceRange()">
+                            <span class="price-separator">-</span>
+                            <input type="number" 
+                                   class="form-input price-input" 
+                                   placeholder="Max"
+                                   id="max-price"
+                                   value="{{activeFilters.maxPrice}}"
+                                   onchange="updatePriceRange()">
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Filters -->
+                    <div class="filter-group">
+                        <label class="filter-label">Quick Filters</label>
+                        <div class="quick-filters">
+                            <label class="filter-checkbox">
+                                <input type="checkbox" 
+                                       {{#if activeFilters.featured}}checked{{/if}}
+                                       onchange="toggleQuickFilter('featured', this.checked)">
+                                <span class="checkmark"></span>
+                                Featured Products
+                            </label>
+                            <label class="filter-checkbox">
+                                <input type="checkbox" 
+                                       {{#if activeFilters.sale}}checked{{/if}}
+                                       onchange="toggleQuickFilter('sale', this.checked)">
+                                <span class="checkmark"></span>
+                                On Sale
+                            </label>
+                            <label class="filter-checkbox">
+                                <input type="checkbox" 
+                                       {{#if activeFilters.inStock}}checked{{/if}}
+                                       onchange="toggleQuickFilter('inStock', this.checked)">
+                                <span class="checkmark"></span>
+                                In Stock
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Clear Filters -->
+                    <div class="filter-actions">
+                        <a href="/products" class="btn btn-outline btn-sm">
+                            <i class="fas fa-times"></i>
+                            Clear All Filters
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Products Grid -->
+            <div class="col-9 products-content">
+                {{#if products.length}}
+                <div class="products-grid grid-view" id="products-grid">
+                    {{#each products}}
+                    <div class="product-card card">
+                        <div class="product-image">
+                            <a href="/products/{{_id}}">
+                                <img src="{{#if images.[0].thumb}}{{images.[0].thumb}}{{else}}/images/placeholder.svg{{/if}}" 
+                                     alt="{{#if images.[0].alt}}{{images.[0].alt}}{{else}}{{name}}{{/if}}" 
+                                     loading="lazy"
+                                     onerror="this.src='/images/placeholder.svg'">
+                            </a>
+                            
+                            {{#if isOnSale}}
+                            <span class="product-badge badge-error">
+                                {{discountPercent}}% OFF
+                            </span>
+                            {{else if isFeatured}}
+                            <span class="product-badge badge-primary">
+                                Featured
+                            </span>
+                            {{/if}}
+                            
+                            <div class="product-overlay">
+                                <div class="overlay-main-actions">
+                                    <button class="btn btn-primary add-to-cart" 
+                                            data-product-id="{{_id}}" 
+                                            data-quantity="1"
+                                            {{#unless (gt stock 0)}}disabled{{/unless}}>
+                                        <i class="fas fa-cart-plus"></i>
+                                        {{#if (gt stock 0)}}Add to Cart{{else}}Out of Stock{{/if}}
+                                    </button>
+                                    <a href="/products/{{_id}}" class="btn btn-outline">
+                                        <i class="fas fa-eye"></i>
+                                        View Details
+                                    </a>
+                                </div>
+                                <div class="overlay-secondary-actions">
+                                    <button class="btn btn-ghost btn-sm" onclick="addToWishlist('{{_id}}')" title="Add to Wishlist">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                    <button class="btn btn-ghost btn-sm" onclick="shareProduct('{{_id}}', 'facebook')" title="Share on Facebook">
+                                        <i class="fab fa-facebook-f"></i>
+                                    </button>
+                                    <button class="btn btn-ghost btn-sm" onclick="shareProduct('{{_id}}', 'twitter')" title="Share on Twitter">
+                                        <i class="fab fa-twitter"></i>
+                                    </button>
+                                    <button class="btn btn-ghost btn-sm" onclick="shareProduct('{{_id}}', 'linkedin')" title="Share on LinkedIn">
+                                        <i class="fab fa-linkedin-in"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="product-info">
+                            <div class="product-category">
+                                <a href="/products?category={{category.slug}}">{{category.name}}</a>
+                            </div>
+                            <h3 class="product-name">
+                                <a href="/products/{{_id}}">{{name}}</a>
+                            </h3>
+                            <div class="product-rating">
+                                {{#each (range rating.average)}}
+                                <i class="fas fa-star"></i>
+                                {{/each}}
+                                {{#each (range (subtract 5 rating.average))}}
+                                <i class="far fa-star"></i>
+                                {{/each}}
+                                <span class="rating-count">({{rating.count}})</span>
+                            </div>
+                            <div class="product-price">
+                                {{#if isOnSale}}
+                                <span class="sale-price">{{formatCurrency price}}</span>
+                                <span class="original-price">{{formatCurrency comparePrice}}</span>
+                                {{else}}
+                                <span class="current-price">{{formatCurrency price}}</span>
+                                {{/if}}
+                            </div>
+                            <div class="product-stock">
+                                {{#if (gt stock 10)}}
+                                <span class="stock-status in-stock">In Stock</span>
+                                {{else if (gt stock 0)}}
+                                <span class="stock-status low-stock">Only {{stock}} left</span>
+                                {{else}}
+                                <span class="stock-status out-of-stock">Out of Stock</span>
+                                {{/if}}
+                            </div>
+                        </div>
+                    </div>
+                    {{/each}}
+                </div>
+                {{else}}
+                <!-- No Products Found -->
+                <div class="no-products">
+                    <div class="no-products-content">
+                        <i class="fas fa-search"></i>
+                        <h3>No products found</h3>
+                        <p>Try adjusting your filters or search terms</p>
+                        <a href="/products" class="btn btn-primary">View All Products</a>
+                    </div>
+                </div>
+                {{/if}}
+                
+                <!-- Pagination -->
+                {{#if (gt pagination.total 1)}}
+                <div class="pagination-wrapper">
+                    <nav class="pagination">
+                        {{#if pagination.hasPrev}}
+                        <a href="{{buildUrl currentQuery (subtract pagination.current 1)}}" class="pagination-link">
+                            <i class="fas fa-chevron-left"></i>
+                            Previous
+                        </a>
+                        {{/if}}
+                        
+                        <div class="pagination-numbers">
+                            {{#each pagination.pages}}
+                            <a href="{{buildUrl ../currentQuery this}}" 
+                               class="pagination-number {{#if (eq this ../pagination.current)}}active{{/if}}">
+                                {{this}}
+                            </a>
+                            {{/each}}
+                        </div>
+                        
+                        {{#if pagination.hasNext}}
+                        <a href="{{buildUrl currentQuery (add pagination.current 1)}}" class="pagination-link">
+                            Next
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                        {{/if}}
+                    </nav>
+                    
+                    <div class="pagination-info">
+                        Showing {{add (multiply (subtract pagination.current 1) 12) 1}}-{{#if (gt (multiply pagination.current 12) totalCount)}}{{totalCount}}{{else}}{{multiply pagination.current 12}}{{/if}} of {{totalCount}} products
+                    </div>
+                </div>
+                {{/if}}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Mobile Filters Overlay -->
+<div class="mobile-filters-overlay" id="mobile-filters-overlay">
+    <div class="mobile-filters">
+        <div class="mobile-filters-header">
+            <h3>Filters</h3>
+            <button class="btn btn-ghost" onclick="closeMobileFilters()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="mobile-filters-content">
+            <!-- Same filter content as sidebar -->
+        </div>
+    </div>
+</div>
+
+{{#section 'scripts'}}
+<script src="/js/products.js"></script>
+<script>
+// Filter and sort functionality
+function updateSort(value) {
+    updateURL({ sort: value, page: 1 });
+}
+
+function updateCategory(value) {
+    updateURL({ category: value, page: 1 });
+}
+
+function updatePriceRange() {
+    const minPrice = document.getElementById('min-price').value;
+    const maxPrice = document.getElementById('max-price').value;
+    updateURL({ 
+        minPrice: minPrice || undefined, 
+        maxPrice: maxPrice || undefined,
+        page: 1 
+    });
+}
+
+function toggleQuickFilter(filter, checked) {
+    updateURL({ [filter]: checked ? 'true' : undefined, page: 1 });
+}
+
+function applySearch() {
+    const searchTerm = document.getElementById('search-filter').value;
+    updateURL({ search: searchTerm || undefined, page: 1 });
+}
+
+function handleSearchKeypress(event) {
+    if (event.key === 'Enter') {
+        applySearch();
+    }
+}
+
+function updateURL(params) {
+    const url = new URL(window.location);
+    const currentParams = Object.fromEntries(url.searchParams);
+    
+    // Update parameters
+    Object.keys(params).forEach(key => {
+        if (params[key] === undefined) {
+            url.searchParams.delete(key);
+        } else {
+            url.searchParams.set(key, params[key]);
+        }
+    });
+    
+    // Navigate to new URL
+    window.location.href = url.toString();
+}
+
+// View toggle functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const viewButtons = document.querySelectorAll('.view-btn');
+    const productsGrid = document.getElementById('products-grid');
+    
+    viewButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const view = this.getAttribute('data-view');
+            
+            // Update active button
+            viewButtons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Update grid view
+            if (view === 'list') {
+                productsGrid.classList.remove('grid-view');
+                productsGrid.classList.add('list-view');
+            } else {
+                productsGrid.classList.remove('list-view');
+                productsGrid.classList.add('grid-view');
+            }
+            
+            // Store preference
+            localStorage.setItem('productsView', view);
+        });
+    });
+    
+    // Restore saved view preference
+    const savedView = localStorage.getItem('productsView');
+    if (savedView) {
+        const viewBtn = document.querySelector(`[data-view="${savedView}"]`);
+        if (viewBtn) {
+            viewBtn.click();
+        }
+    }
+});
+
+// Mobile filters
+function closeMobileFilters() {
+    document.getElementById('mobile-filters-overlay').classList.remove('active');
+}
+
+// Filter toggle for mobile
+document.addEventListener('click', function(e) {
+    if (e.target.closest('[data-action="toggle-filters"]')) {
+        document.getElementById('mobile-filters-overlay').classList.add('active');
+    }
+});
+</script>
+{{/section}}

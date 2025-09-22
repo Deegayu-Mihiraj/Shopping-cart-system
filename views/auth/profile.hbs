@@ -1,0 +1,287 @@
+{{#section 'head'}}
+<link rel="stylesheet" href="/css/profile.css">
+{{/section}}
+
+<div class="profile-container">
+    <div class="profile-sidebar">
+        <div class="profile-avatar">
+            {{#if user.avatar.medium}}
+                <img src="{{user.avatar.medium}}" alt="{{user.firstName}} {{user.lastName}}" class="avatar-img">
+            {{else}}
+                <div class="avatar-placeholder">
+                    <i class="fas fa-user"></i>
+                </div>
+            {{/if}}
+            <h3>{{user.firstName}} {{user.lastName}}</h3>
+            <p class="user-email">{{user.email}}</p>
+            
+            <!-- Social Media Links (Optional) -->
+            <div class="user-social-links">
+                <button class="social-btn facebook-btn" onclick="shareProfile('facebook')" title="Share on Facebook">
+                    <i class="fab fa-facebook-f"></i>
+                </button>
+                <button class="social-btn twitter-btn" onclick="shareProfile('twitter')" title="Share on Twitter">
+                    <i class="fab fa-twitter"></i>
+                </button>
+                <button class="social-btn linkedin-btn" onclick="shareProfile('linkedin')" title="Share on LinkedIn">
+                    <i class="fab fa-linkedin-in"></i>
+                </button>
+                <button class="social-btn copy-btn" onclick="copyProfileLink()" title="Copy Profile Link">
+                    <i class="fas fa-link"></i>
+                </button>
+            </div>
+        </div>
+        
+        <nav class="profile-nav">
+            <a href="/auth/profile" class="nav-item active">
+                <i class="fas fa-user"></i> Profile
+            </a>
+            <a href="/auth/change-password" class="nav-item">
+                <i class="fas fa-lock"></i> Change Password
+            </a>
+            <a href="/orders" class="nav-item">
+                <i class="fas fa-shopping-bag"></i> My Orders
+            </a>
+            <a href="/cart" class="nav-item">
+                <i class="fas fa-shopping-cart"></i> Shopping Cart
+            </a>
+            <a href="/auth/logout" class="nav-item logout">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </nav>
+    </div>
+
+    <div class="profile-content">
+        <div class="content-header">
+            <h1>Profile Settings</h1>
+            <p>Manage your account information</p>
+        </div>
+
+        {{#if errors}}
+        <div class="alert alert-error">
+            <ul>
+                {{#each errors}}
+                <li>{{this.msg}}</li>
+                {{/each}}
+            </ul>
+        </div>
+        {{/if}}
+
+        <form action="/auth/profile" method="POST" enctype="multipart/form-data" class="profile-form">
+            <div class="form-section">
+                <h3>Profile Picture</h3>
+                <div class="avatar-upload">
+                    <div class="current-avatar">
+                        {{#if user.avatar.medium}}
+                            <img src="{{user.avatar.medium}}" alt="Current avatar" class="preview-img">
+                        {{else}}
+                            <div class="avatar-placeholder large">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        {{/if}}
+                    </div>
+                    <div class="upload-controls">
+                        <input type="file" id="avatar" name="avatar" accept="image/*" class="file-input">
+                        <label for="avatar" class="btn btn-secondary">Choose Photo</label>
+                        <small>JPG, PNG or GIF. Max size 5MB.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Personal Information</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <input 
+                            type="text" 
+                            id="firstName" 
+                            name="firstName" 
+                            value="{{#if formData.firstName}}{{formData.firstName}}{{else}}{{user.firstName}}{{/if}}"
+                            required
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <input 
+                            type="text" 
+                            id="lastName" 
+                            name="lastName" 
+                            value="{{#if formData.lastName}}{{formData.lastName}}{{else}}{{user.lastName}}{{/if}}"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        value="{{#if formData.email}}{{formData.email}}{{else}}{{user.email}}{{/if}}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input 
+                        type="tel" 
+                        id="phone" 
+                        name="phone" 
+                        value="{{#if formData.phone}}{{formData.phone}}{{else}}{{user.phone}}{{/if}}"
+                        placeholder="(555) 123-4567"
+                    >
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Address</h3>
+                <div class="form-group">
+                    <label for="address.street">Street Address</label>
+                    <input 
+                        type="text" 
+                        id="address.street" 
+                        name="address.street" 
+                        value="{{#if formData.address.street}}{{formData.address.street}}{{else}}{{user.address.street}}{{/if}}"
+                        placeholder="123 Main Street"
+                    >
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="address.city">City</label>
+                        <input 
+                            type="text" 
+                            id="address.city" 
+                            name="address.city" 
+                            value="{{#if formData.address.city}}{{formData.address.city}}{{else}}{{user.address.city}}{{/if}}"
+                            placeholder="New York"
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="address.state">State</label>
+                        <input 
+                            type="text" 
+                            id="address.state" 
+                            name="address.state" 
+                            value="{{#if formData.address.state}}{{formData.address.state}}{{else}}{{user.address.state}}{{/if}}"
+                            placeholder="NY"
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="address.zipCode">ZIP Code</label>
+                        <input 
+                            type="text" 
+                            id="address.zipCode" 
+                            name="address.zipCode" 
+                            value="{{#if formData.address.zipCode}}{{formData.address.zipCode}}{{else}}{{user.address.zipCode}}{{/if}}"
+                            placeholder="10001"
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="address.country">Country</label>
+                    <select id="address.country" name="address.country">
+                        <option value="">Select Country</option>
+                        <option value="US" {{#if user.address.country}}{{#eq user.address.country 'US'}}selected{{/eq}}{{/if}}>United States</option>
+                        <option value="CA" {{#if user.address.country}}{{#eq user.address.country 'CA'}}selected{{/eq}}{{/if}}>Canada</option>
+                        <option value="UK" {{#if user.address.country}}{{#eq user.address.country 'UK'}}selected{{/eq}}{{/if}}>United Kingdom</option>
+                        <option value="AU" {{#if user.address.country}}{{#eq user.address.country 'AU'}}selected{{/eq}}{{/if}}>Australia</option>
+                        <!-- Add more countries as needed -->
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Update Profile
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="window.location.reload()">
+                    <i class="fas fa-undo"></i> Cancel
+                </button>
+                <button type="button" class="btn btn-info" onclick="previewProfile()">
+                    <i class="fas fa-eye"></i> Preview
+                </button>
+                <button type="button" class="btn btn-warning" onclick="resetForm()">
+                    <i class="fas fa-refresh"></i> Reset
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{#section 'scripts'}}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const avatarInput = document.getElementById('avatar');
+    const previewImg = document.querySelector('.preview-img');
+    const avatarPlaceholder = document.querySelector('.avatar-placeholder');
+    
+    // Avatar preview
+    avatarInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (previewImg) {
+                    previewImg.src = e.target.result;
+                } else if (avatarPlaceholder) {
+                    // Replace placeholder with image
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'preview-img';
+                    img.alt = 'Avatar preview';
+                    avatarPlaceholder.parentNode.replaceChild(img, avatarPlaceholder);
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    // Phone number formatting
+    const phoneInput = document.getElementById('phone');
+    phoneInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length >= 6) {
+            value = `(${value.slice(0, 3)}) ${value.slice(3, 6)}-${value.slice(6, 10)}`;
+        } else if (value.length >= 3) {
+            value = `(${value.slice(0, 3)}) ${value.slice(3)}`;
+        }
+        e.target.value = value;
+    });
+    
+    // Form validation
+    const form = document.querySelector('.profile-form');
+    form.addEventListener('submit', function(e) {
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName = document.getElementById('lastName').value.trim();
+        const email = document.getElementById('email').value.trim();
+        
+        if (!firstName || !lastName || !email) {
+            e.preventDefault();
+            alert('Please fill in all required fields (First Name, Last Name, Email).');
+            return false;
+        }
+        
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            e.preventDefault();
+            alert('Please enter a valid email address.');
+            return false;
+        }
+        
+        // File size validation (5MB)
+        const avatarFile = avatarInput.files[0];
+        if (avatarFile && avatarFile.size > 5 * 1024 * 1024) {
+            e.preventDefault();
+            alert('Avatar file size must be less than 5MB.');
+            return false;
+        }
+    });
+});
+</script>
+{{/section}}

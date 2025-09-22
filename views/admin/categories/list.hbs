@@ -1,0 +1,340 @@
+{{#section 'head'}}
+<link rel="stylesheet" href="/css/admin.css">
+<script src="/js/admin-global.js"></script>
+{{/section}}
+
+<div class="admin-layout">
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" id="mobileToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    {{> admin-sidebar isCategories=true stats=stats}}
+
+    <!-- Admin Main Content -->
+    <div class="admin-main">
+        <div class="admin-header">
+            <div class="header-left">
+                <h1>
+                    <i class="fas fa-tags"></i>
+                    Category Management
+                </h1>
+                <p class="header-subtitle">Organize your product catalog with categories</p>
+            </div>
+            <div class="admin-actions">
+                <a href="/admin/categories/add" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Add Category
+                </a>
+                <div class="admin-user">
+                    <a href="/auth/logout" class="btn btn-sm btn-outline">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-content">
+            <!-- Categories Overview -->
+            <div class="categories-overview">
+                <div class="overview-stats">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-tags"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{categories.length}}</h3>
+                            <p>Total Categories</p>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{parentCategoriesCount}}</h3>
+                            <p>Parent Categories</p>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{totalProductsInCategories}}</h3>
+                            <p>Products Categorized</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories Table -->
+            <div class="categories-section">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-list"></i>
+                        Categories List
+                    </h2>
+                    <div class="section-actions">
+                        <button class="btn btn-outline" onclick="toggleCategoryView()">
+                            <i class="fas fa-th-list"></i>
+                            Toggle View
+                        </button>
+                    </div>
+                </div>
+
+                {{#if categories}}
+                <div class="categories-display" id="categoriesDisplay">
+                    <!-- Tree View -->
+                    <div class="categories-tree" id="treeView">
+                        {{#each categories}}
+                        {{#unless parent}}
+                        <div class="category-tree-item" data-category="{{_id}}">
+                            <div class="category-tree-header">
+                                <div class="category-info">
+                                    <div class="category-toggle" onclick="toggleChildren('{{_id}}')" style="{{#unless hasChildren}}visibility: hidden;{{/unless}}">
+                                        <i class="fas fa-chevron-right" id="toggle-{{_id}}"></i>
+                                    </div>
+                                    <div class="category-icon">
+                                        <i class="fas fa-folder"></i>
+                                    </div>
+                                    <div class="category-details">
+                                        <h3>{{name}}</h3>
+                                        <p class="category-description">{{description}}</p>
+                                    </div>
+                                </div>
+                                <div class="category-meta">
+                                    <span class="product-count">{{productCount}} products</span>
+                                    <span class="category-status {{#if isActive}}active{{else}}inactive{{/if}}">
+                                        {{#if isActive}}Active{{else}}Inactive{{/if}}
+                                    </span>
+                                </div>
+                                <div class="category-actions">
+                                    <a href="/admin/products?category={{_id}}" class="btn btn-xs btn-info action-view" title="View Products" data-tooltip="View all products in this category">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="/admin/categories/{{_id}}/edit" class="btn btn-xs btn-primary action-edit-full" title="Edit Category" data-tooltip="Edit category details">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button class="btn btn-xs btn-success action-manage" onclick="manageCategory('{{_id}}')" title="Manage Category" data-tooltip="Manage category settings">
+                                        <i class="fas fa-cogs"></i>
+                                    </button>
+                                    <button class="btn btn-xs btn-danger action-delete" onclick="deleteCategory('{{_id}}')" title="Delete Category" data-tooltip="Permanently delete this category">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Child Categories -->
+                            <div class="category-children" id="children-{{_id}}" style="display: none;">
+                                {{#each ../categories}}
+                                {{#if (eq parent._id ../_id)}}
+                                <div class="category-child">
+                                    <div class="child-category-info">
+                                        <div class="category-icon">
+                                            <i class="fas fa-folder-open"></i>
+                                        </div>
+                                        <div class="category-details">
+                                            <h4>{{name}}</h4>
+                                            <p class="category-description">{{description}}</p>
+                                        </div>
+                                    </div>
+                                    <div class="category-meta">
+                                        <span class="product-count">{{productCount}} products</span>
+                                        <span class="category-status {{#if isActive}}active{{else}}inactive{{/if}}">
+                                            {{#if isActive}}Active{{else}}Inactive{{/if}}
+                                        </span>
+                                    </div>
+                                    <div class="category-actions">
+                                        <a href="/admin/products?category={{_id}}" class="btn btn-xs btn-info" title="View Products">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="/admin/categories/{{_id}}/edit" class="btn btn-xs btn-primary" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button class="btn btn-xs btn-danger" onclick="deleteCategory('{{_id}}')" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                {{/if}}
+                                {{/each}}
+                            </div>
+                        </div>
+                        {{/unless}}
+                        {{/each}}
+                    </div>
+
+                    <!-- Table View -->
+                    <div class="categories-table" id="tableView" style="display: none;">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Parent</th>
+                                    <th>Products</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each categories}}
+                                <tr>
+                                    <td>
+                                        <div class="category-cell">
+                                            <div class="category-icon">
+                                                <i class="fas {{#if parent}}fa-folder-open{{else}}fa-folder{{/if}}"></i>
+                                            </div>
+                                            <div>
+                                                <strong>{{name}}</strong>
+                                                {{#if description}}
+                                                <br><small class="text-muted">{{truncate description 50}}</small>
+                                                {{/if}}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {{#if parent}}
+                                        <span class="parent-category">{{parent.name}}</span>
+                                        {{else}}
+                                        <span class="text-muted">Root Category</span>
+                                        {{/if}}
+                                    </td>
+                                    <td>
+                                        <a href="/admin/products?category={{_id}}" class="product-count-link">
+                                            {{productCount}} products
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge {{#if isActive}}active{{else}}inactive{{/if}}">
+                                            {{#if isActive}}Active{{else}}Inactive{{/if}}
+                                        </span>
+                                    </td>
+                                    <td>{{formatDate createdAt}}</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a href="/admin/products?category={{_id}}" class="btn btn-xs btn-info" title="View Products">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="/admin/categories/{{_id}}/edit" class="btn btn-xs btn-primary" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button class="btn btn-xs btn-danger" onclick="deleteCategory('{{_id}}')" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {{else}}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <h3>No Categories Found</h3>
+                    <p>Start organizing your products by creating your first category.</p>
+                    <a href="/admin/categories/add" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Create First Category
+                    </a>
+                </div>
+                {{/if}}
+            </div>
+        </div>
+    </div>
+</div>
+
+{{#section 'scripts'}}
+<script>
+// Mobile sidebar functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const mobileToggle = document.getElementById('mobileToggle');
+    const adminSidebar = document.getElementById('adminSidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    function toggleSidebar() {
+        adminSidebar.classList.toggle('show');
+        sidebarOverlay.classList.toggle('show');
+        document.body.style.overflow = adminSidebar.classList.contains('show') ? 'hidden' : '';
+    }
+
+    if (mobileToggle) {
+        mobileToggle.addEventListener('click', toggleSidebar);
+    }
+
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener('click', toggleSidebar);
+    }
+
+    // Close sidebar on window resize if larger screen
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 992) {
+            adminSidebar.classList.remove('show');
+            sidebarOverlay.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+    });
+});
+
+// Category tree functionality
+function toggleChildren(categoryId) {
+    const childrenDiv = document.getElementById('children-' + categoryId);
+    const toggleIcon = document.getElementById('toggle-' + categoryId);
+    
+    if (childrenDiv.style.display === 'none') {
+        childrenDiv.style.display = 'block';
+        toggleIcon.classList.remove('fa-chevron-right');
+        toggleIcon.classList.add('fa-chevron-down');
+    } else {
+        childrenDiv.style.display = 'none';
+        toggleIcon.classList.remove('fa-chevron-down');
+        toggleIcon.classList.add('fa-chevron-right');
+    }
+}
+
+// Toggle between tree and table view
+function toggleCategoryView() {
+    const treeView = document.getElementById('treeView');
+    const tableView = document.getElementById('tableView');
+    
+    if (treeView.style.display === 'none') {
+        treeView.style.display = 'block';
+        tableView.style.display = 'none';
+    } else {
+        treeView.style.display = 'none';
+        tableView.style.display = 'block';
+    }
+}
+
+// Delete category
+function deleteCategory(categoryId) {
+    if (confirm('Are you sure you want to delete this category? This action cannot be undone.')) {
+        fetch(`/admin/categories/${categoryId}/delete`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert('Failed to delete category. Please try again.');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while deleting the category.');
+        });
+    }
+}
+</script>
+{{/section}}

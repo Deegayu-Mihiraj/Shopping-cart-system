@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{#if pageTitle}}{{pageTitle}} - {{/if}}{{appName}} Admin</title>
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    
+    <!-- CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    
+    {{{_sections.head}}}
+</head>
+<body class="admin-body">
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" id="mobileToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="admin-layout">
+        <!-- Admin Sidebar -->
+        <div class="admin-sidebar" id="adminSidebar">
+            <div class="admin-logo">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="logo-text">{{appName}} Admin</span>
+                <button class="sidebar-toggle" id="sidebarToggle" title="Collapse Sidebar">
+                    <i class="fas fa-angle-left"></i>
+                </button>
+            </div>
+            
+            <nav class="admin-nav">
+                <ul class="admin-nav-list">
+                    <li class="admin-nav-item">
+                        <a href="/admin" class="admin-nav-link {{#if isDashboard}}active{{/if}}" data-tooltip="Dashboard">
+                            <div class="admin-nav-link-content">
+                                <i class="fas fa-chart-bar"></i>
+                                <span class="nav-text">Dashboard</span>
+                                <span class="nav-abbr">DB</span>
+                            </div>
+                        </a>
+                    </li>
+                    
+                    <li class="admin-nav-item">
+                        <a href="/admin/products" class="admin-nav-link {{#if isProducts}}active{{/if}}" data-tooltip="Products">
+                            <div class="admin-nav-link-content">
+                                <i class="fas fa-box"></i>
+                                <span class="nav-text">Products</span>
+                                <span class="nav-abbr">PR</span>
+                            </div>
+                        </a>
+                    </li>
+                    
+                    <li class="admin-nav-item">
+                        <a href="/admin/categories" class="admin-nav-link {{#if isCategories}}active{{/if}}" data-tooltip="Categories">
+                            <div class="admin-nav-link-content">
+                                <i class="fas fa-tags"></i>
+                                <span class="nav-text">Categories</span>
+                                <span class="nav-abbr">CT</span>
+                            </div>
+                        </a>
+                    </li>
+                    
+                    <li class="admin-nav-item">
+                        <a href="/admin/orders" class="admin-nav-link {{#if isOrders}}active{{/if}}" data-tooltip="Orders">
+                            <div class="admin-nav-link-content">
+                                <i class="fas fa-shopping-bag"></i>
+                                <span class="nav-text">Orders</span>
+                                <span class="nav-abbr">OR</span>
+                            </div>
+                            {{#if stats.pendingOrders}}
+                            <span class="nav-badge">{{stats.pendingOrders}}</span>
+                            {{/if}}
+                        </a>
+                    </li>
+                    
+                    <li class="admin-nav-item">
+                        <a href="/admin/users" class="admin-nav-link {{#if isUsers}}active{{/if}}" data-tooltip="Users">
+                            <div class="admin-nav-link-content">
+                                <i class="fas fa-users"></i>
+                                <span class="nav-text">Users</span>
+                                <span class="nav-abbr">US</span>
+                            </div>
+                        </a>
+                    </li>
+                    
+                    <li class="admin-nav-item">
+                        <a href="/admin/images" class="admin-nav-link {{#if isImages}}active{{/if}}" data-tooltip="Images">
+                            <div class="admin-nav-link-content">
+                                <i class="fas fa-images"></i>
+                                <span class="nav-text">Images</span>
+                                <span class="nav-abbr">IM</span>
+                            </div>
+                        </a>
+                    </li>
+                    
+                    <li class="admin-nav-item">
+                        <a href="/admin/reports" class="admin-nav-link {{#if isReports}}active{{/if}}" data-tooltip="Reports">
+                            <div class="admin-nav-link-content">
+                                <i class="fas fa-chart-line"></i>
+                                <span class="nav-text">Reports</span>
+                                <span class="nav-abbr">RP</span>
+                            </div>
+                        </a>
+                    </li>
+                    
+                    <li class="admin-nav-item">
+                        <a href="/admin/settings" class="admin-nav-link {{#if isSettings}}active{{/if}}" data-tooltip="Settings">
+                            <div class="admin-nav-link-content">
+                                <i class="fas fa-cog"></i>
+                                <span class="nav-text">Settings</span>
+                                <span class="nav-abbr">ST</span>
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <!-- Admin User Info -->
+            <div class="admin-user-sidebar">
+                <div class="user-info">
+                    {{#if user.avatar}}
+                        <img src="{{user.avatar}}" alt="{{user.firstName}}" class="user-avatar">
+                    {{else}}
+                        <div class="user-avatar-placeholder">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    {{/if}}
+                    <div class="user-details">
+                        <span class="user-name">{{user.firstName}}</span>
+                        <span class="user-role">{{capitalize user.role}}</span>
+                    </div>
+                </div>
+                <a href="/auth/logout" class="logout-btn" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="admin-main" id="adminMain">
+            {{{body}}}
+        </div>
+    </div>
+
+    <!-- Global Scripts -->
+    <script src="/js/admin-global.js"></script>
+    
+    {{{_sections.scripts}}}
+    
+    <!-- Flash Messages Display -->
+    {{#if messages.success}}
+    <script>
+        {{#each messages.success}}
+        showNotification('{{this}}', 'success');
+        {{/each}}
+    </script>
+    {{/if}}
+    
+    {{#if messages.error}}
+    <script>
+        {{#each messages.error}}
+        showNotification('{{this}}', 'error');
+        {{/each}}
+    </script>
+    {{/if}}
+    
+    {{#if messages.warning}}
+    <script>
+        {{#each messages.warning}}
+        showNotification('{{this}}', 'warning');
+        {{/each}}
+    </script>
+    {{/if}}
+    
+    {{#if messages.info}}
+    <script>
+        {{#each messages.info}}
+        showNotification('{{this}}', 'info');
+        {{/each}}
+    </script>
+    {{/if}}
+
+    <style>
+    /* Admin user sidebar styles */
+    .admin-user-sidebar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 1rem;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        background: rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .admin-user-sidebar .user-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .user-avatar,
+    .user-avatar-placeholder {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .user-avatar {
+        object-fit: cover;
+        border: 2px solid rgba(255,255,255,0.2);
+    }
+
+    .user-avatar-placeholder {
+        background: #34495e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #bdc3c7;
+        border: 2px solid rgba(255,255,255,0.2);
+    }
+
+    .user-details {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .user-name {
+        color: white;
+        font-weight: 500;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .user-role {
+        color: #bdc3c7;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .logout-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.1);
+        color: #bdc3c7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        flex-shrink: 0;
+    }
+
+    .logout-btn:hover {
+        background: #e74c3c;
+        color: white;
+        transform: scale(1.1);
+    }
+
+    /* Collapsed sidebar adjustments */
+    .admin-sidebar.collapsed .admin-user-sidebar {
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 0.75rem 0.5rem;
+    }
+
+    .admin-sidebar.collapsed .user-info {
+        flex-direction: column;
+        gap: 0.25rem;
+        text-align: center;
+    }
+
+    .admin-sidebar.collapsed .user-details {
+        display: none;
+    }
+
+    .admin-sidebar.collapsed .logout-btn {
+        width: 28px;
+        height: 28px;
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+        .admin-user-sidebar {
+            padding: 0.75rem;
+        }
+        
+        .user-name {
+            font-size: 0.8rem;
+        }
+        
+        .user-role {
+            font-size: 0.7rem;
+        }
+    }
+    </style>
+</body>
+</html>

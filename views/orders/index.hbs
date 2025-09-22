@@ -1,0 +1,597 @@
+{{!-- My Orders Page Template --}}
+
+<!-- Orders Header -->
+<section class="orders-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">Home</a>
+            <span class="separator">/</span>
+            <span class="current">My Orders</span>
+        </div>
+        <h1 class="page-title">
+            <i class="fas fa-receipt"></i>
+            My Orders
+        </h1>
+        {{#if totalCount}}
+        <p class="orders-summary">{{totalCount}} order{{#unless (eq totalCount 1)}}s{{/unless}} found</p>
+        {{/if}}
+    </div>
+</section>
+
+<!-- Orders Content -->
+<section class="orders-content section-padding">
+    <div class="container">
+        {{#if orders.length}}
+        <div class="orders-list">
+            {{#each orders}}
+            <div class="order-card card">
+                <div class="order-header">
+                    <div class="order-info">
+                        <h3 class="order-number">
+                            <a href="/orders/{{_id}}">Order {{orderNumber}}</a>
+                        </h3>
+                        <p class="order-date">
+                            <i class="far fa-calendar"></i>
+                            Placed on {{formatDate createdAt}}
+                        </p>
+                    </div>
+                    <div class="order-status">
+                        <span class="status-badge status-{{status}}">
+                            {{#if (eq status "confirmed")}}
+                                <i class="fas fa-check-circle"></i>
+                                Confirmed
+                            {{else if (eq status "processing")}}
+                                <i class="fas fa-cogs"></i>
+                                Processing
+                            {{else if (eq status "shipped")}}
+                                <i class="fas fa-shipping-fast"></i>
+                                Shipped
+                            {{else if (eq status "delivered")}}
+                                <i class="fas fa-home"></i>
+                                Delivered
+                            {{else if (eq status "cancelled")}}
+                                <i class="fas fa-times-circle"></i>
+                                Cancelled
+                            {{else}}
+                                {{status}}
+                            {{/if}}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="order-body">
+                    <div class="order-items">
+                        {{#each items}}
+                        <div class="order-item">
+                            <div class="item-image">
+                                <img src="{{#if productSnapshot.images.[0].url}}{{productSnapshot.images.[0].url}}{{else if product.images.[0].url}}{{product.images.[0].url}}{{else}}/images/placeholder.svg{{/if}}" 
+                                     alt="{{#if productSnapshot.name}}{{productSnapshot.name}}{{else}}{{product.name}}{{/if}}"
+                                     onerror="this.src='/images/placeholder.svg'">
+                            </div>
+                            <div class="item-details">
+                                <h4 class="item-name">{{#if productSnapshot.name}}{{productSnapshot.name}}{{else}}{{product.name}}{{/if}}</h4>
+                                <p class="item-quantity">Qty: {{quantity}}</p>
+                            </div>
+                            <div class="item-price">
+                                {{formatCurrency subtotal}}
+                            </div>
+                        </div>
+                        {{/each}}
+                    </div>
+                    
+                    <div class="order-summary">
+                        <div class="order-total">
+                            <span class="total-label">Order Total:</span>
+                            <span class="total-amount">{{formatCurrency totals.total}}</span>
+                        </div>
+                        
+                        {{#if trackingNumber}}
+                        <div class="tracking-info">
+                            <i class="fas fa-truck"></i>
+                            <span>Tracking: {{trackingNumber}}</span>
+                        </div>
+                        {{/if}}
+                    </div>
+                </div>
+                
+                <div class="order-actions">
+                    <a href="/orders/{{_id}}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-eye"></i>
+                        View Details
+                    </a>
+                    
+                    {{#if (eq status "delivered")}}
+                    <button class="btn btn-outline btn-sm" onclick="initiateReturn('{{_id}}')">
+                        <i class="fas fa-undo"></i>
+                        Return Items
+                    </button>
+                    {{else if (eq status "confirmed")}}
+                    <button class="btn btn-outline btn-sm btn-danger" onclick="cancelOrder('{{_id}}')">
+                        <i class="fas fa-times"></i>
+                        Cancel Order
+                    </button>
+                    {{/if}}
+                    
+                    <a href="/orders/{{_id}}/invoice" class="btn btn-ghost btn-sm" target="_blank">
+                        <i class="fas fa-file-pdf"></i>
+                        Download Invoice
+                    </a>
+                </div>
+            </div>
+            {{/each}}
+        </div>
+        
+        <!-- Pagination -->
+        {{#if (gt pagination.total 1)}}
+        <div class="pagination-wrapper">
+            <nav class="pagination">
+                {{#if pagination.hasPrev}}
+                <a href="/orders?page={{pagination.prev}}" class="pagination-link">
+                    <i class="fas fa-chevron-left"></i>
+                    Previous
+                </a>
+                {{/if}}
+                
+                <div class="pagination-numbers">
+                    {{#each pagination.pages}}
+                    <a href="/orders?page={{this}}" 
+                       class="pagination-number {{#if (eq this ../pagination.current)}}active{{/if}}">
+                        {{this}}
+                    </a>
+                    {{/each}}
+                </div>
+                
+                {{#if pagination.hasNext}}
+                <a href="/orders?page={{pagination.next}}" class="pagination-link">
+                    Next
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {{/if}}
+            </nav>
+        </div>
+        {{/if}}
+        
+        {{else}}
+        <!-- No Orders -->
+        <div class="no-orders">
+            <div class="no-orders-content">
+                <i class="fas fa-receipt"></i>
+                <h3>No orders yet</h3>
+                <p>You haven't placed any orders. Start shopping to see your orders here!</p>
+                <a href="/products" class="btn btn-primary btn-lg">
+                    <i class="fas fa-shopping-bag"></i>
+                    Start Shopping
+                </a>
+            </div>
+        </div>
+        {{/if}}
+    </div>
+</section>
+
+<!-- Cancel Order Modal -->
+<div id="cancel-order-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Cancel Order</h3>
+            <button class="modal-close" onclick="closeCancelModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to cancel this order? This action cannot be undone.</p>
+            <form id="cancel-order-form" method="POST">
+                <div class="form-group">
+                    <label for="cancellation-reason">Reason for cancellation (optional):</label>
+                    <select id="cancellation-reason" name="reason" class="form-select">
+                        <option value="">Select a reason</option>
+                        <option value="Changed mind">Changed my mind</option>
+                        <option value="Found better price">Found a better price</option>
+                        <option value="Ordered by mistake">Ordered by mistake</option>
+                        <option value="No longer needed">No longer needed</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" onclick="closeCancelModal()">Keep Order</button>
+            <button type="button" class="btn btn-danger" onclick="confirmCancelOrder()">Cancel Order</button>
+        </div>
+    </div>
+</div>
+
+<!-- Orders Styles -->
+<style>
+.orders-header {
+    background-color: var(--bg-secondary);
+    padding: var(--spacing-lg) 0;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.breadcrumb {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-sm);
+}
+
+.breadcrumb a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+.breadcrumb .separator {
+    margin: 0 var(--spacing-xs);
+}
+
+.page-title {
+    font-size: 2.5rem;
+    margin-bottom: var(--spacing-sm);
+    color: var(--text-primary);
+}
+
+.orders-summary {
+    color: var(--text-secondary);
+    font-size: 1.125rem;
+    margin: 0;
+}
+
+.orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+.order-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-lg);
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.order-number a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.125rem;
+}
+
+.order-number a:hover {
+    text-decoration: underline;
+}
+
+.order-date {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    margin: var(--spacing-xs) 0 0 0;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-confirmed {
+    background-color: var(--info-color-light);
+    color: var(--info-color);
+}
+
+.status-processing {
+    background-color: var(--warning-color-light);
+    color: var(--warning-color);
+}
+
+.status-shipped {
+    background-color: var(--primary-color-light);
+    color: var(--primary-color);
+}
+
+.status-delivered {
+    background-color: var(--success-color-light);
+    color: var(--success-color);
+}
+
+.status-cancelled {
+    background-color: var(--error-color-light);
+    color: var(--error-color);
+}
+
+.order-body {
+    padding: var(--spacing-lg);
+}
+
+.order-items {
+    margin-bottom: var(--spacing-lg);
+}
+
+.order-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 1px solid var(--gray-100);
+}
+
+.order-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.order-item .item-image {
+    width: 80px;
+    height: 80px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.order-item .item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.order-item .item-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.item-name {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 var(--spacing-xs) 0;
+    color: var(--text-primary);
+}
+
+.item-quantity {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.order-item .item-price {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 1.125rem;
+}
+
+.order-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--gray-200);
+}
+
+.order-total {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.total-label {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.total-amount {
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--primary-color);
+}
+
+.tracking-info {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.order-actions {
+    display: flex;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-lg);
+    background-color: var(--bg-secondary);
+    border-top: 1px solid var(--gray-200);
+}
+
+.no-orders {
+    text-align: center;
+    padding: var(--spacing-2xl) 0;
+}
+
+.no-orders-content i {
+    font-size: 4rem;
+    color: var(--gray-400);
+    margin-bottom: var(--spacing-lg);
+}
+
+.no-orders h3 {
+    font-size: 1.875rem;
+    margin-bottom: var(--spacing-sm);
+}
+
+.no-orders p {
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-xl);
+}
+
+.pagination-wrapper {
+    margin-top: var(--spacing-xl);
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.pagination-link,
+.pagination-number {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+}
+
+.pagination-link:hover,
+.pagination-number:hover {
+    background-color: var(--primary-color);
+    color: var(--text-inverse);
+    border-color: var(--primary-color);
+}
+
+.pagination-number.active {
+    background-color: var(--primary-color);
+    color: var(--text-inverse);
+    border-color: var(--primary-color);
+}
+
+.pagination-numbers {
+    display: flex;
+    gap: var(--spacing-xs);
+}
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+}
+
+.modal-content {
+    background-color: var(--bg-primary);
+    margin: 10% auto;
+    border-radius: var(--radius-lg);
+    width: 90%;
+    max-width: 500px;
+    box-shadow: var(--shadow-xl);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-lg);
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+}
+
+.modal-body {
+    padding: var(--spacing-lg);
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-lg);
+    border-top: 1px solid var(--gray-200);
+}
+
+@media (max-width: 768px) {
+    .order-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-sm);
+    }
+    
+    .order-summary {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-sm);
+    }
+    
+    .order-actions {
+        flex-wrap: wrap;
+    }
+    
+    .pagination {
+        flex-wrap: wrap;
+    }
+    
+    .modal-content {
+        width: 95%;
+        margin: 5% auto;
+    }
+}
+</style>
+
+<!-- Orders JavaScript -->
+<script>
+let currentOrderId = null;
+
+function cancelOrder(orderId) {
+    currentOrderId = orderId;
+    document.getElementById('cancel-order-modal').style.display = 'block';
+}
+
+function closeCancelModal() {
+    document.getElementById('cancel-order-modal').style.display = 'none';
+    currentOrderId = null;
+}
+
+function confirmCancelOrder() {
+    if (currentOrderId) {
+        const form = document.getElementById('cancel-order-form');
+        form.action = `/orders/${currentOrderId}/cancel`;
+        form.submit();
+    }
+}
+
+function initiateReturn(orderId) {
+    // In a real application, this would open a return/refund form
+    App.showNotification('Return process not implemented in demo', 'info');
+}
+
+// Close modal when clicking outside
+document.getElementById('cancel-order-modal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeCancelModal();
+    }
+});
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeCancelModal();
+    }
+});
+</script>

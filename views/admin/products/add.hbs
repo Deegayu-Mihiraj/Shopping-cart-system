@@ -1,0 +1,244 @@
+{{#section 'head'}}
+<link rel="stylesheet" href="/css/admin.css">
+<script src="/js/admin-global.js"></script>
+{{/section}}
+
+<div class="admin-layout">
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" id="mobileToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    {{> admin-sidebar isProducts=true stats=stats}}
+
+    <!-- Admin Main Content -->
+    <div class="admin-main">
+        <div class="admin-header">
+            <h1>Add Product</h1>
+            <div class="admin-user">
+                <a href="/admin/products" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Products
+                </a>
+            </div>
+        </div>
+
+        <div class="admin-content">
+            {{#if errors}}
+            <div class="alert alert-error">
+                {{#each errors}}
+                    <p>{{this.msg}}</p>
+                {{/each}}
+            </div>
+            {{/if}}
+
+            <form method="POST" action="/admin/products" enctype="multipart/form-data" class="admin-form">
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+                    <div>
+                        <!-- Basic Information -->
+                        <h3>Basic Information</h3>
+                        
+                        <div class="form-group">
+                            <label for="name">Product Name *</label>
+                            <input type="text" id="name" name="name" value="{{formData.name}}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sku">SKU *</label>
+                            <input type="text" id="sku" name="sku" value="{{formData.sku}}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Description *</label>
+                            <textarea id="description" name="description" rows="5" required>{{formData.description}}</textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="shortDescription">Short Description</label>
+                            <textarea id="shortDescription" name="shortDescription" rows="2">{{formData.shortDescription}}</textarea>
+                        </div>
+
+                        <!-- Pricing -->
+                        <h3>Pricing</h3>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label for="price">Price *</label>
+                                <input type="number" id="price" name="price" step="0.01" min="0" value="{{formData.price}}" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="comparePrice">Compare Price</label>
+                                <input type="number" id="comparePrice" name="comparePrice" step="0.01" min="0" value="{{formData.comparePrice}}">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="costPrice">Cost Price</label>
+                                <input type="number" id="costPrice" name="costPrice" step="0.01" min="0" value="{{formData.costPrice}}">
+                            </div>
+                        </div>
+
+                        <!-- Inventory -->
+                        <h3>Inventory</h3>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label for="quantity">Quantity</label>
+                                <input type="number" id="quantity" name="quantity" min="0" value="{{formData.quantity}}">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="lowStockThreshold">Low Stock Threshold</label>
+                                <input type="number" id="lowStockThreshold" name="lowStockThreshold" min="0" value="{{formData.lowStockThreshold}}">
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" name="trackQuantity" {{#if formData.trackQuantity}}checked{{/if}}>
+                                    Track Quantity
+                                </label>
+                            </div>
+
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" name="allowBackorder" {{#if formData.allowBackorder}}checked{{/if}}>
+                                    Allow Backorder
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- SEO -->
+                        <h3>SEO</h3>
+                        
+                        <div class="form-group">
+                            <label for="metaTitle">Meta Title</label>
+                            <input type="text" id="metaTitle" name="metaTitle" value="{{formData.metaTitle}}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="metaDescription">Meta Description</label>
+                            <textarea id="metaDescription" name="metaDescription" rows="3">{{formData.metaDescription}}</textarea>
+                        </div>
+                    </div>
+
+                    <div>
+                        <!-- Category and Status -->
+                        <h3>Organization</h3>
+                        
+                        <div class="form-group">
+                            <label for="category">Category *</label>
+                            <select id="category" name="category" required>
+                                <option value="">Select Category</option>
+                                {{#each categories}}
+                                <option value="{{_id}}" {{#if (eq _id ../formData.category)}}selected{{/if}}>{{name}}</option>
+                                {{/each}}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tags">Tags (comma separated)</label>
+                            <input type="text" id="tags" name="tags" value="{{formData.tags}}" placeholder="tag1, tag2, tag3">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" name="isFeatured" {{#if formData.isFeatured}}checked{{/if}}>
+                                Featured Product
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" name="isActive" {{#unless (eq formData.isActive 'off')}}checked{{/unless}}>
+                                Active
+                            </label>
+                        </div>
+
+                        <!-- Images -->
+                        <h3>Images</h3>
+                        
+                        <div class="form-group">
+                            <label for="images">Product Images</label>
+                            <input type="file" id="images" name="images" multiple accept="image/*" class="form-control">
+                            <small class="text-muted">Select multiple images. First image will be the primary image.</small>
+                        </div>
+
+                        <div id="imagePreview" class="image-preview"></div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #dee2e6;">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i>
+                        Create Product
+                    </button>
+                    <a href="/admin/products" class="btn btn-outline" style="margin-left: 1rem;">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{{#section 'scripts'}}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Image preview functionality
+    const imageInput = document.getElementById('images');
+    const imagePreview = document.getElementById('imagePreview');
+
+    imageInput.addEventListener('change', function() {
+        imagePreview.innerHTML = '';
+        
+        for (let i = 0; i < this.files.length; i++) {
+            const file = this.files[i];
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const div = document.createElement('div');
+                div.className = 'image-preview-item';
+                div.innerHTML = `
+                    <img src="${e.target.result}" alt="Preview">
+                    <button type="button" class="image-remove" onclick="removePreviewImage(this, ${i})">×</button>
+                `;
+                imagePreview.appendChild(div);
+            };
+            
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Auto-generate SKU from product name
+    const nameInput = document.getElementById('name');
+    const skuInput = document.getElementById('sku');
+    
+    nameInput.addEventListener('input', function() {
+        if (!skuInput.value) {
+            const sku = this.value.toUpperCase()
+                .replace(/[^A-Z0-9\s]/g, '')
+                .replace(/\s+/g, '-')
+                .substring(0, 20);
+            skuInput.value = sku;
+        }
+    });
+
+    // Auto-generate meta title from product name
+    const metaTitleInput = document.getElementById('metaTitle');
+    nameInput.addEventListener('input', function() {
+        if (!metaTitleInput.value) {
+            metaTitleInput.value = this.value;
+        }
+    });
+});
+
+function removePreviewImage(button, index) {
+    button.parentElement.remove();
+    // Note: This doesn't actually remove the file from the input
+    // For full functionality, you'd need a more complex solution
+}
+</script>
+{{/section}}

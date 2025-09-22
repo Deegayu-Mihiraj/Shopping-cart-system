@@ -1,0 +1,469 @@
+/* Enhanced Icons and Social Media Styles */
+
+/* Social Media Links Styling */
+.social-links {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.social-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    color: #fff;
+    font-weight: 500;
+    position: relative;
+    overflow: hidden;
+}
+
+.social-link::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.social-link:hover::before {
+    left: 100%;
+}
+
+.social-link.facebook-link {
+    background: linear-gradient(135deg, #1877F2, #145db8);
+    border: 2px solid transparent;
+}
+
+.social-link.facebook-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(24, 119, 242, 0.4);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.social-link.twitter-link {
+    background: linear-gradient(135deg, #1DA1F2, #0d8bd9);
+    border: 2px solid transparent;
+}
+
+.social-link.twitter-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(29, 161, 242, 0.4);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.social-link.linkedin-link {
+    background: linear-gradient(135deg, #0077B5, #005885);
+    border: 2px solid transparent;
+}
+
+.social-link.linkedin-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 119, 181, 0.4);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.social-link.instagram-link {
+    background: linear-gradient(135deg, #E4405F, #C13584, #833AB4);
+    border: 2px solid transparent;
+}
+
+.social-link.instagram-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(228, 64, 95, 0.4);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.social-text {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* User Profile Social Links */
+.user-social-links {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-top: 1rem;
+    padding: 1rem 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.social-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.social-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+    opacity: 0;
+    transform: scale(0);
+    transition: all 0.3s ease;
+}
+
+.social-btn:hover::before {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.facebook-btn {
+    background: #1877F2;
+    color: white;
+}
+
+.facebook-btn:hover {
+    background: #145db8;
+    transform: translateY(-2px) scale(1.1);
+    box-shadow: 0 5px 15px rgba(24, 119, 242, 0.4);
+}
+
+.twitter-btn {
+    background: #1DA1F2;
+    color: white;
+}
+
+.twitter-btn:hover {
+    background: #0d8bd9;
+    transform: translateY(-2px) scale(1.1);
+    box-shadow: 0 5px 15px rgba(29, 161, 242, 0.4);
+}
+
+.linkedin-btn {
+    background: #0077B5;
+    color: white;
+}
+
+.linkedin-btn:hover {
+    background: #005885;
+    transform: translateY(-2px) scale(1.1);
+    box-shadow: 0 5px 15px rgba(0, 119, 181, 0.4);
+}
+
+.copy-btn {
+    background: #6c757d;
+    color: white;
+}
+
+.copy-btn:hover {
+    background: #495057;
+    transform: translateY(-2px) scale(1.1);
+    box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+}
+
+/* Action Buttons Enhanced Styling */
+.action-buttons {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.btn[class*="action-"] {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.btn[class*="action-"]:hover {
+    transform: translateY(-1px);
+}
+
+.action-edit-quick {
+    background: #17a2b8 !important;
+    border-color: #17a2b8 !important;
+}
+
+.action-edit-quick:hover {
+    background: #138496 !important;
+    border-color: #117a8b !important;
+    box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+}
+
+.action-edit-full {
+    background: #007bff !important;
+    border-color: #007bff !important;
+}
+
+.action-edit-full:hover {
+    background: #0056b3 !important;
+    border-color: #004085 !important;
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+
+.action-view {
+    background: #28a745 !important;
+    border-color: #28a745 !important;
+}
+
+.action-view:hover {
+    background: #1e7e34 !important;
+    border-color: #1c7430 !important;
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+}
+
+.action-manage {
+    background: #6f42c1 !important;
+    border-color: #6f42c1 !important;
+}
+
+.action-manage:hover {
+    background: #5a32a3 !important;
+    border-color: #512d92 !important;
+    box-shadow: 0 4px 12px rgba(111, 66, 193, 0.3);
+}
+
+.action-delete {
+    background: #dc3545 !important;
+    border-color: #dc3545 !important;
+}
+
+.action-delete:hover {
+    background: #bd2130 !important;
+    border-color: #b21f2d !important;
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+/* Tooltips for Action Buttons */
+.btn[data-tooltip] {
+    position: relative;
+}
+
+.btn[data-tooltip]:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: white;
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    z-index: 1000;
+    margin-bottom: 5px;
+    opacity: 0;
+    animation: tooltipFadeIn 0.3s ease forwards;
+}
+
+.btn[data-tooltip]:hover::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: #333;
+    z-index: 1000;
+    opacity: 0;
+    animation: tooltipFadeIn 0.3s ease forwards;
+}
+
+@keyframes tooltipFadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+/* Product Overlay Enhancements */
+.product-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: all 0.3s ease;
+    gap: 1rem;
+}
+
+.product-card:hover .product-overlay {
+    opacity: 1;
+}
+
+.overlay-main-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.overlay-secondary-actions {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+}
+
+.overlay-secondary-actions .btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.9);
+    color: #333;
+    border: none;
+}
+
+.overlay-secondary-actions .btn:hover {
+    background: white;
+    transform: scale(1.1);
+}
+
+/* Form Action Button Enhancements */
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 2rem 0;
+    border-top: 1px solid #e9ecef;
+    margin-top: 2rem;
+}
+
+.form-actions .btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.form-actions .btn:hover {
+    transform: translateY(-1px);
+}
+
+.form-actions .btn-primary {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    border: none;
+}
+
+.form-actions .btn-primary:hover {
+    box-shadow: 0 6px 20px rgba(0, 123, 255, 0.3);
+}
+
+.form-actions .btn-secondary {
+    background: linear-gradient(135deg, #6c757d, #495057);
+    border: none;
+}
+
+.form-actions .btn-secondary:hover {
+    box-shadow: 0 6px 20px rgba(108, 117, 125, 0.3);
+}
+
+.form-actions .btn-info {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+    border: none;
+}
+
+.form-actions .btn-info:hover {
+    box-shadow: 0 6px 20px rgba(23, 162, 184, 0.3);
+}
+
+.form-actions .btn-warning {
+    background: linear-gradient(135deg, #ffc107, #e0a800);
+    border: none;
+    color: #212529;
+}
+
+.form-actions .btn-warning:hover {
+    box-shadow: 0 6px 20px rgba(255, 193, 7, 0.3);
+    color: #212529;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .social-links {
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .social-link {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.85rem;
+    }
+    
+    .social-text {
+        font-size: 0.8rem;
+    }
+    
+    .user-social-links {
+        gap: 0.75rem;
+    }
+    
+    .social-btn {
+        width: 36px;
+        height: 36px;
+    }
+    
+    .action-buttons {
+        gap: 0.125rem;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .form-actions .btn {
+        justify-content: center;
+    }
+    
+    .overlay-secondary-actions {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .social-links {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .social-link {
+        width: 100%;
+        justify-content: center;
+        max-width: 200px;
+    }
+    
+    .user-social-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}

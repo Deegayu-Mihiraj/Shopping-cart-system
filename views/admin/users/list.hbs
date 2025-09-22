@@ -1,0 +1,532 @@
+{{#section 'head'}}
+<link rel="stylesheet" href="/css/admin.css">
+<script src="/js/admin-global.js"></script>
+{{/section}}
+
+<div class="admin-layout">
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" id="mobileToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    {{> admin-sidebar isUsers=true stats=stats}}
+
+    <!-- Admin Main Content -->
+    <div class="admin-main">
+        <div class="admin-header">
+            <div class="header-left">
+                <h1>
+                    <i class="fas fa-users"></i>
+                    User Management
+                </h1>
+                <p class="header-subtitle">Manage registered users and their accounts</p>
+            </div>
+            <div class="admin-actions">
+                <button class="btn btn-outline refresh-btn" onclick="location.reload()">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </button>
+                <button class="btn btn-success" onclick="exportUsers()">
+                    <i class="fas fa-download"></i>
+                    Export
+                </button>
+                <div class="admin-user">
+                    <span>{{user.firstName}}</span>
+                    <a href="/auth/logout" class="btn btn-sm btn-outline">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-content">
+            <!-- User Statistics -->
+            <div class="metrics-grid">
+                <div class="metric-card primary">
+                    <div class="metric-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3>{{stats.totalUsers}}</h3>
+                        <p>Total Users</p>
+                        <span class="metric-change">All registered accounts</span>
+                    </div>
+                </div>
+                
+                <div class="metric-card success">
+                    <div class="metric-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3>{{stats.activeUsers}}</h3>
+                        <p>Active Users</p>
+                        <span class="metric-change">Active in last 30 days</span>
+                    </div>
+                </div>
+                
+                <div class="metric-card info">
+                    <div class="metric-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3>{{stats.newUsersThisMonth}}</h3>
+                        <p>New This Month</p>
+                        <span class="metric-change">Recent registrations</span>
+                    </div>
+                </div>
+                
+                <div class="metric-card warning">
+                    <div class="metric-icon">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3>{{stats.totalAdmins}}</h3>
+                        <p>Admin Users</p>
+                        <span class="metric-change">Privileged accounts</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters and Actions -->
+            <div class="admin-toolbar">
+                <div class="toolbar-filters">
+                    <form method="GET" class="filter-form" id="userFilters">
+                        <div class="filter-group">
+                            <input type="text" 
+                                   name="search" 
+                                   placeholder="Search users..." 
+                                   value="{{filters.search}}"
+                                   class="form-input">
+                            <button type="submit" class="btn btn-outline">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                        
+                        <select name="role" class="form-select" onchange="this.form.submit()">
+                            <option value="">All Roles</option>
+                            <option value="user" {{#if (eq filters.role "user")}}selected{{/if}}>Users</option>
+                            <option value="admin" {{#if (eq filters.role "admin")}}selected{{/if}}>Admins</option>
+                        </select>
+                        
+                        <select name="status" class="form-select" onchange="this.form.submit()">
+                            <option value="">All Status</option>
+                            <option value="active" {{#if (eq filters.status "active")}}selected{{/if}}>Active</option>
+                            <option value="inactive" {{#if (eq filters.status "inactive")}}selected{{/if}}>Inactive</option>
+                        </select>
+                        
+                        <select name="sort" class="form-select" onchange="this.form.submit()">
+                            <option value="createdAt" {{#if (eq filters.sort "createdAt")}}selected{{/if}}>Date Joined</option>
+                            <option value="firstName" {{#if (eq filters.sort "firstName")}}selected{{/if}}>Name</option>
+                            <option value="email" {{#if (eq filters.sort "email")}}selected{{/if}}>Email</option>
+                            <option value="lastLoginAt" {{#if (eq filters.sort "lastLoginAt")}}selected{{/if}}>Last Login</option>
+                        </select>
+                    </form>
+                </div>
+                
+                <div class="toolbar-actions">
+                    <button class="btn btn-danger" onclick="bulkAction('delete')" id="bulkDeleteBtn" disabled>
+                        <i class="fas fa-trash"></i>
+                        Delete Selected
+                    </button>
+                    <button class="btn btn-warning" onclick="bulkAction('deactivate')" id="bulkDeactivateBtn" disabled>
+                        <i class="fas fa-user-slash"></i>
+                        Deactivate Selected
+                    </button>
+                    <button class="btn btn-success" onclick="bulkAction('activate')" id="bulkActivateBtn" disabled>
+                        <i class="fas fa-user-check"></i>
+                        Activate Selected
+                    </button>
+                </div>
+            </div>
+
+            <!-- Users Table -->
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>
+                                <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)">
+                            </th>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Orders</th>
+                            <th>Total Spent</th>
+                            <th>Joined</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each users}}
+                        <tr data-user-id="{{_id}}">
+                            <td>
+                                {{#unless (eq role "admin")}}
+                                <input type="checkbox" class="user-select" value="{{_id}}">
+                                {{/unless}}
+                            </td>
+                            <td>
+                                <div class="user-info">
+                                    <div class="user-avatar">
+                                        {{#if avatar}}
+                                        <img src="{{avatar}}" alt="{{firstName}} {{lastName}}">
+                                        {{else}}
+                                        <div class="avatar-initials">
+                                            {{substring firstName 0 1}}{{substring lastName 0 1}}
+                                        </div>
+                                        {{/if}}
+                                    </div>
+                                    <div class="user-details">
+                                        <strong>{{firstName}} {{lastName}}</strong>
+                                        <span class="user-email">{{email}}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="role-badge role-{{role}}">
+                                    {{#if (eq role "admin")}}
+                                    <i class="fas fa-crown"></i>
+                                    Admin
+                                    {{else}}
+                                    <i class="fas fa-user"></i>
+                                    User
+                                    {{/if}}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge {{#if isActive}}status-active{{else}}status-inactive{{/if}}">
+                                    {{#if isActive}}
+                                    <i class="fas fa-check-circle"></i>
+                                    Active
+                                    {{else}}
+                                    <i class="fas fa-times-circle"></i>
+                                    Inactive
+                                    {{/if}}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="order-count">{{orderCount}}</span>
+                            </td>
+                            <td>
+                                <span class="total-spent">{{formatCurrency totalSpent}}</span>
+                            </td>
+                            <td>
+                                <span class="join-date">{{formatDate createdAt}}</span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="/admin/users/{{_id}}" class="btn btn-xs btn-outline" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    {{#unless (eq role "admin")}}
+                                    <button class="btn btn-xs btn-warning" onclick="toggleUserStatus('{{_id}}', {{isActive}})" title="{{#if isActive}}Deactivate{{else}}Activate{{/if}}">
+                                        <i class="fas {{#if isActive}}fa-user-slash{{else}}fa-user-check{{/if}}"></i>
+                                    </button>
+                                    <button class="btn btn-xs btn-danger" onclick="deleteUser('{{_id}}')" title="Delete User">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                    {{/unless}}
+                                </div>
+                            </td>
+                        </tr>
+                        {{else}}
+                        <tr>
+                            <td colspan="8" class="no-data">
+                                <i class="fas fa-users"></i>
+                                <p>No users found matching your criteria</p>
+                            </td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {{#if (gt pagination.total 1)}}
+            <div class="pagination-wrapper">
+                <div class="pagination-info">
+                    Showing {{pagination.startItem}}-{{pagination.endItem}} of {{pagination.totalItems}} users
+                </div>
+                <nav class="pagination">
+                    {{#if pagination.hasPrev}}
+                    <a href="/admin/users?page={{pagination.prev}}{{#if queryString}}&{{queryString}}{{/if}}" class="pagination-link">
+                        <i class="fas fa-chevron-left"></i>
+                        Previous
+                    </a>
+                    {{/if}}
+                    
+                    <div class="pagination-numbers">
+                        {{#each pagination.pages}}
+                        <a href="/admin/users?page={{page}}{{#if ../queryString}}&{{../queryString}}{{/if}}" 
+                           class="pagination-number {{#if isCurrent}}active{{/if}}">
+                            {{page}}
+                        </a>
+                        {{/each}}
+                    </div>
+                    
+                    {{#if pagination.hasNext}}
+                    <a href="/admin/users?page={{pagination.next}}{{#if queryString}}&{{queryString}}{{/if}}" class="pagination-link">
+                        Next
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                    {{/if}}
+                </nav>
+            </div>
+            {{/if}}
+        </div>
+    </div>
+</div>
+
+{{#section 'scripts'}}
+<style>
+/* User Management Specific Styles */
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-initials {
+    width: 100%;
+    height: 100%;
+    background-color: var(--primary-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.user-details strong {
+    display: block;
+    color: var(--text-primary);
+    font-size: 0.875rem;
+}
+
+.user-email {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.role-admin {
+    background-color: var(--warning-color-light);
+    color: var(--warning-color);
+}
+
+.role-user {
+    background-color: var(--info-color-light);
+    color: var(--info-color);
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-active {
+    background-color: var(--success-color-light);
+    color: var(--success-color);
+}
+
+.status-inactive {
+    background-color: var(--error-color-light);
+    color: var(--error-color);
+}
+
+.order-count, .total-spent {
+    font-weight: 600;
+}
+
+.join-date {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.action-buttons {
+    display: flex;
+    gap: var(--spacing-xs);
+}
+
+.toolbar-filters {
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: center;
+}
+
+.filter-group {
+    display: flex;
+    gap: var(--spacing-xs);
+}
+
+.toolbar-actions {
+    display: flex;
+    gap: var(--spacing-sm);
+}
+</style>
+
+<script>
+let selectedUsers = [];
+
+function toggleSelectAll(checkbox) {
+    const userCheckboxes = document.querySelectorAll('.user-select');
+    selectedUsers = [];
+    
+    userCheckboxes.forEach(cb => {
+        cb.checked = checkbox.checked;
+        if (checkbox.checked) {
+            selectedUsers.push(cb.value);
+        }
+    });
+    
+    updateBulkActionButtons();
+}
+
+function updateBulkActionButtons() {
+    const bulkButtons = ['bulkDeleteBtn', 'bulkDeactivateBtn', 'bulkActivateBtn'];
+    const hasSelection = selectedUsers.length > 0;
+    
+    bulkButtons.forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        btn.disabled = !hasSelection;
+    });
+}
+
+// Update selected users when individual checkboxes change
+document.addEventListener('change', function(e) {
+    if (e.target.classList.contains('user-select')) {
+        if (e.target.checked) {
+            selectedUsers.push(e.target.value);
+        } else {
+            selectedUsers = selectedUsers.filter(id => id !== e.target.value);
+        }
+        updateBulkActionButtons();
+    }
+});
+
+async function toggleUserStatus(userId, currentStatus) {
+    const action = currentStatus ? 'deactivate' : 'activate';
+    
+    if (confirm(`Are you sure you want to ${action} this user?`)) {
+        try {
+            const response = await fetch(`/admin/users/${userId}/toggle-status`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                showNotification(result.message, 'success');
+                location.reload();
+            } else {
+                showNotification(result.message, 'error');
+            }
+        } catch (error) {
+            showNotification('Error updating user status', 'error');
+        }
+    }
+}
+
+async function deleteUser(userId) {
+    if (confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+        try {
+            const response = await fetch(`/admin/users/${userId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                showNotification(result.message, 'success');
+                location.reload();
+            } else {
+                showNotification(result.message, 'error');
+            }
+        } catch (error) {
+            showNotification('Error deleting user', 'error');
+        }
+    }
+}
+
+async function bulkAction(action) {
+    if (selectedUsers.length === 0) {
+        showNotification('Please select users first', 'warning');
+        return;
+    }
+    
+    const actionText = action === 'delete' ? 'delete' : action;
+    if (!confirm(`Are you sure you want to ${actionText} ${selectedUsers.length} user(s)?`)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch('/admin/users/bulk-action', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                action,
+                userIds: selectedUsers
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showNotification(result.message, 'success');
+            location.reload();
+        } else {
+            showNotification(result.message, 'error');
+        }
+    } catch (error) {
+        showNotification('Error performing bulk action', 'error');
+    }
+}
+
+function exportUsers() {
+    const params = new URLSearchParams(window.location.search);
+    params.set('format', 'csv');
+    window.open(`/admin/users/export?${params.toString()}`, '_blank');
+}
+</script>
+{{/section}}

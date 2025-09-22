@@ -1,0 +1,664 @@
+{{!-- Checkout Page Template --}}
+
+<!-- Checkout Header -->
+<section class="checkout-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">Home</a>
+            <span class="separator">/</span>
+            <a href="/cart">Cart</a>
+            <span class="separator">/</span>
+            <span class="current">Checkout</span>
+        </div>
+        <h1 class="page-title">
+            <i class="fas fa-credit-card"></i>
+            Secure Checkout
+        </h1>
+    </div>
+</section>
+
+<!-- Checkout Content -->
+<section class="checkout-content section-padding">
+    <div class="container">
+        <form action="/checkout" method="POST" id="checkout-form">
+            <div class="checkout-layout">
+                <!-- Checkout Form -->
+                <div class="checkout-form">
+                    <!-- Shipping Information -->
+                    <div class="checkout-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-shipping-fast"></i>
+                            Shipping Information
+                        </h2>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="firstName" class="form-label">First Name *</label>
+                                <input type="text" 
+                                       id="firstName" 
+                                       name="firstName" 
+                                       class="form-input" 
+                                       value="{{shippingAddress.firstName}}"
+                                       required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="lastName" class="form-label">Last Name *</label>
+                                <input type="text" 
+                                       id="lastName" 
+                                       name="lastName" 
+                                       class="form-input" 
+                                       value="{{shippingAddress.lastName}}"
+                                       required>
+                            </div>
+                            
+                            <div class="form-group form-group-full">
+                                <label for="email" class="form-label">Email Address *</label>
+                                <input type="email" 
+                                       id="email" 
+                                       name="email" 
+                                       class="form-input" 
+                                       value="{{shippingAddress.email}}"
+                                       required>
+                            </div>
+                            
+                            <div class="form-group form-group-full">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="tel" 
+                                       id="phone" 
+                                       name="phone" 
+                                       class="form-input" 
+                                       value="{{shippingAddress.phone}}">
+                            </div>
+                            
+                            <div class="form-group form-group-full">
+                                <label for="address" class="form-label">Street Address *</label>
+                                <input type="text" 
+                                       id="address" 
+                                       name="address" 
+                                       class="form-input" 
+                                       value="{{shippingAddress.address}}"
+                                       placeholder="123 Main Street, Apt 4B"
+                                       required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="city" class="form-label">City *</label>
+                                <input type="text" 
+                                       id="city" 
+                                       name="city" 
+                                       class="form-input" 
+                                       value="{{shippingAddress.city}}"
+                                       required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="state" class="form-label">State *</label>
+                                <input type="text" 
+                                       id="state" 
+                                       name="state" 
+                                       class="form-input" 
+                                       value="{{shippingAddress.state}}"
+                                       required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="zipCode" class="form-label">ZIP Code *</label>
+                                <input type="text" 
+                                       id="zipCode" 
+                                       name="zipCode" 
+                                       class="form-input" 
+                                       value="{{shippingAddress.zipCode}}"
+                                       required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="country" class="form-label">Country *</label>
+                                <select id="country" name="country" class="form-select" required>
+                                    <option value="US" {{#if (eq shippingAddress.country "US")}}selected{{/if}}>United States</option>
+                                    <option value="CA" {{#if (eq shippingAddress.country "CA")}}selected{{/if}}>Canada</option>
+                                    <option value="UK" {{#if (eq shippingAddress.country "UK")}}selected{{/if}}>United Kingdom</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group form-group-full">
+                                <label for="deliveryInstructions" class="form-label">Delivery Instructions</label>
+                                <textarea id="deliveryInstructions" 
+                                          name="deliveryInstructions" 
+                                          class="form-textarea" 
+                                          rows="3"
+                                          placeholder="Special delivery instructions (optional)"></textarea>
+                            </div>
+                            
+                            {{#if user}}
+                            <div class="form-group form-group-full">
+                                <label class="form-checkbox">
+                                    <input type="checkbox" name="saveAddress" value="1">
+                                    <span class="checkmark"></span>
+                                    Save this address to my profile
+                                </label>
+                            </div>
+                            {{/if}}
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Information -->
+                    <div class="checkout-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-credit-card"></i>
+                            Payment Information
+                        </h2>
+                        
+                        <div class="payment-methods">
+                            <label class="payment-method">
+                                <input type="radio" name="paymentMethod" value="credit_card" checked>
+                                <span class="payment-option">
+                                    <i class="fas fa-credit-card"></i>
+                                    Credit/Debit Card
+                                </span>
+                            </label>
+                            
+                            <label class="payment-method">
+                                <input type="radio" name="paymentMethod" value="paypal">
+                                <span class="payment-option">
+                                    <i class="fab fa-paypal"></i>
+                                    PayPal
+                                </span>
+                            </label>
+                        </div>
+                        
+                        <div class="payment-form" id="credit-card-form">
+                            <div class="form-grid">
+                                <div class="form-group form-group-full">
+                                    <label for="cardNumber" class="form-label">Card Number *</label>
+                                    <input type="text" 
+                                           id="cardNumber" 
+                                           name="cardNumber" 
+                                           class="form-input" 
+                                           placeholder="1234 5678 9012 3456"
+                                           maxlength="19">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="expiryDate" class="form-label">Expiry Date *</label>
+                                    <input type="text" 
+                                           id="expiryDate" 
+                                           name="expiryDate" 
+                                           class="form-input" 
+                                           placeholder="MM/YY"
+                                           maxlength="5">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="cvv" class="form-label">CVV *</label>
+                                    <input type="text" 
+                                           id="cvv" 
+                                           name="cvv" 
+                                           class="form-input" 
+                                           placeholder="123"
+                                           maxlength="4">
+                                </div>
+                                
+                                <div class="form-group form-group-full">
+                                    <label for="cardName" class="form-label">Name on Card *</label>
+                                    <input type="text" 
+                                           id="cardName" 
+                                           name="cardName" 
+                                           class="form-input" 
+                                           placeholder="John Doe">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="payment-form" id="paypal-form" style="display: none;">
+                            <div class="paypal-info">
+                                <p>You will be redirected to PayPal to complete your payment securely.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order Summary Sidebar -->
+                <div class="order-summary-sidebar">
+                    <div class="order-summary-card card">
+                        <h3 class="summary-title">Order Summary</h3>
+                        
+                        <!-- Order Items -->
+                        <div class="order-items">
+                            {{#each cartItems}}
+                            <div class="order-item">
+                                <div class="item-image">
+                                    <img src="{{#if product.images.[0].url}}{{product.images.[0].url}}{{else}}/images/placeholder.svg{{/if}}" 
+                                         alt="{{product.name}}"
+                                         onerror="this.src='/images/placeholder.svg'">
+                                </div>
+                                <div class="item-details">
+                                    <h4 class="item-name">{{product.name}}</h4>
+                                    <p class="item-quantity">Qty: {{quantity}}</p>
+                                </div>
+                                <div class="item-price">
+                                    {{formatCurrency subtotal}}
+                                </div>
+                            </div>
+                            {{/each}}
+                        </div>
+                        
+                        <div class="summary-divider"></div>
+                        
+                        <!-- Totals -->
+                        <div class="summary-line">
+                            <span class="label">Subtotal ({{itemCount}} items)</span>
+                            <span class="value">{{formatCurrency totals.subtotal}}</span>
+                        </div>
+                        
+                        {{#if totals.discount}}
+                        <div class="summary-line discount">
+                            <span class="label">Discount</span>
+                            <span class="value">-{{formatCurrency totals.discount}}</span>
+                        </div>
+                        {{/if}}
+                        
+                        <div class="summary-line">
+                            <span class="label">Shipping</span>
+                            <span class="value">
+                                {{#if (gt totals.subtotal 50)}}
+                                    <span class="free-shipping">FREE</span>
+                                {{else}}
+                                    {{formatCurrency totals.shipping}}
+                                {{/if}}
+                            </span>
+                        </div>
+                        
+                        <div class="summary-line">
+                            <span class="label">Tax</span>
+                            <span class="value">{{formatCurrency totals.tax}}</span>
+                        </div>
+                        
+                        <div class="summary-divider"></div>
+                        
+                        <div class="summary-line total">
+                            <span class="label">Total</span>
+                            <span class="value">{{formatCurrency totals.total}}</span>
+                        </div>
+                        
+                        <!-- Security Notice -->
+                        <div class="security-notice">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Your payment information is encrypted and secure</span>
+                        </div>
+                        
+                        <!-- Place Order Button -->
+                        <button type="submit" class="btn btn-primary btn-lg btn-full place-order-btn">
+                            <i class="fas fa-lock"></i>
+                            Place Order - {{formatCurrency totals.total}}
+                        </button>
+                        
+                        <!-- Terms -->
+                        <div class="checkout-terms">
+                            <p>By placing your order, you agree to our 
+                               <a href="/terms" target="_blank">Terms of Service</a> and 
+                               <a href="/privacy" target="_blank">Privacy Policy</a>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Checkout Styles -->
+<style>
+.checkout-header {
+    background-color: var(--bg-secondary);
+    padding: var(--spacing-lg) 0;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.breadcrumb {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-sm);
+}
+
+.breadcrumb a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+.breadcrumb .separator {
+    margin: 0 var(--spacing-xs);
+}
+
+.page-title {
+    font-size: 2.5rem;
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.checkout-layout {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: var(--spacing-xl);
+}
+
+.checkout-section {
+    background: var(--bg-primary);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-xl);
+    margin-bottom: var(--spacing-lg);
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: 1.5rem;
+    margin-bottom: var(--spacing-lg);
+    color: var(--text-primary);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-md);
+}
+
+.form-group-full {
+    grid-column: 1 / -1;
+}
+
+.form-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: var(--spacing-xs);
+    color: var(--text-primary);
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+    width: 100%;
+    padding: var(--spacing-sm);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    transition: border-color 0.2s ease;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-checkbox {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    cursor: pointer;
+}
+
+.payment-methods {
+    margin-bottom: var(--spacing-lg);
+}
+
+.payment-method {
+    display: flex;
+    align-items: center;
+    padding: var(--spacing-md);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-sm);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.payment-method:hover {
+    border-color: var(--primary-color);
+    background-color: rgba(37, 99, 235, 0.05);
+}
+
+.payment-method input[type="radio"] {
+    margin-right: var(--spacing-sm);
+}
+
+.payment-option {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-weight: 600;
+}
+
+.order-summary-sidebar {
+    position: sticky;
+    top: var(--spacing-lg);
+    height: fit-content;
+}
+
+.order-summary-card {
+    padding: var(--spacing-xl);
+}
+
+.summary-title {
+    margin: 0 0 var(--spacing-lg) 0;
+    padding-bottom: var(--spacing-md);
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.order-items {
+    margin-bottom: var(--spacing-lg);
+}
+
+.order-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 1px solid var(--gray-100);
+}
+
+.order-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.order-item .item-image {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.order-item .item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.order-item .item-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.item-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin: 0 0 var(--spacing-xs) 0;
+    color: var(--text-primary);
+}
+
+.item-quantity {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.order-item .item-price {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.summary-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-sm);
+}
+
+.summary-line.discount .value {
+    color: var(--success-color);
+}
+
+.summary-line.total {
+    font-weight: 700;
+    font-size: 1.125rem;
+    margin-bottom: 0;
+}
+
+.free-shipping {
+    color: var(--success-color);
+    font-weight: 600;
+}
+
+.summary-divider {
+    height: 1px;
+    background-color: var(--gray-200);
+    margin: var(--spacing-md) 0;
+}
+
+.security-notice {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    background-color: var(--success-color-light);
+    color: var(--success-color);
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    margin-bottom: var(--spacing-lg);
+}
+
+.place-order-btn {
+    margin-bottom: var(--spacing-md);
+}
+
+.checkout-terms {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.checkout-terms a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+.paypal-info {
+    text-align: center;
+    padding: var(--spacing-xl);
+    background-color: var(--info-color-light);
+    color: var(--info-color);
+    border-radius: var(--radius-md);
+}
+
+@media (max-width: 1024px) {
+    .checkout-layout {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-lg);
+    }
+    
+    .order-summary-sidebar {
+        position: static;
+        order: -1;
+    }
+}
+
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .checkout-section {
+        padding: var(--spacing-lg);
+    }
+}
+</style>
+
+<!-- Checkout JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Payment method toggle
+    const paymentMethods = document.querySelectorAll('input[name="paymentMethod"]');
+    const creditCardForm = document.getElementById('credit-card-form');
+    const paypalForm = document.getElementById('paypal-form');
+    
+    paymentMethods.forEach(method => {
+        method.addEventListener('change', function() {
+            if (this.value === 'credit_card') {
+                creditCardForm.style.display = 'block';
+                paypalForm.style.display = 'none';
+                // Make credit card fields required
+                document.getElementById('cardNumber').required = true;
+                document.getElementById('expiryDate').required = true;
+                document.getElementById('cvv').required = true;
+                document.getElementById('cardName').required = true;
+            } else {
+                creditCardForm.style.display = 'none';
+                paypalForm.style.display = 'block';
+                // Remove required from credit card fields
+                document.getElementById('cardNumber').required = false;
+                document.getElementById('expiryDate').required = false;
+                document.getElementById('cvv').required = false;
+                document.getElementById('cardName').required = false;
+            }
+        });
+    });
+    
+    // Card number formatting
+    const cardNumberInput = document.getElementById('cardNumber');
+    cardNumberInput.addEventListener('input', function() {
+        let value = this.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+        let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+        this.value = formattedValue;
+    });
+    
+    // Expiry date formatting
+    const expiryInput = document.getElementById('expiryDate');
+    expiryInput.addEventListener('input', function() {
+        let value = this.value.replace(/\D/g, '');
+        if (value.length >= 2) {
+            value = value.substring(0, 2) + '/' + value.substring(2, 4);
+        }
+        this.value = value;
+    });
+    
+    // CVV validation
+    const cvvInput = document.getElementById('cvv');
+    cvvInput.addEventListener('input', function() {
+        this.value = this.value.replace(/\D/g, '');
+    });
+    
+    // Form submission
+    const checkoutForm = document.getElementById('checkout-form');
+    checkoutForm.addEventListener('submit', function(e) {
+        const submitBtn = document.querySelector('.place-order-btn');
+        const originalText = submitBtn.innerHTML;
+        
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing Order...';
+        submitBtn.disabled = true;
+        
+        // Re-enable button after 30 seconds as fallback
+        setTimeout(() => {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }, 30000);
+    });
+});
+</script>

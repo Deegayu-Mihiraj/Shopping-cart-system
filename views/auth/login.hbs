@@ -1,0 +1,113 @@
+{{#section 'head'}}
+<link rel="stylesheet" href="/css/auth.css">
+{{/section}}
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Welcome Back</h1>
+            <p>Sign in to your account</p>
+        </div>
+
+        {{#if errors}}
+        <div class="alert alert-error">
+            <ul>
+                {{#each errors}}
+                <li>{{this.msg}}</li>
+                {{/each}}
+            </ul>
+        </div>
+        {{/if}}
+
+        <form action="/auth/login" method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    value="{{formData.email}}"
+                    required
+                    autocomplete="email"
+                    placeholder="Enter your email"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    required
+                    autocomplete="current-password"
+                    placeholder="Enter your password"
+                >
+            </div>
+
+            <div class="form-options">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="remember" value="1">
+                    <span class="checkmark"></span>
+                    Remember me
+                </label>
+                <a href="/auth/forgot-password" class="forgot-link">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+        </form>
+
+        <div class="auth-divider">
+            <span>or</span>
+        </div>
+
+        <div class="social-login">
+            <a href="/auth/google" class="btn btn-google">
+                <i class="fab fa-google"></i>
+                Continue with Google
+            </a>
+            <a href="/auth/facebook" class="btn btn-facebook">
+                <i class="fab fa-facebook-f"></i>
+                Continue with Facebook
+            </a>
+        </div>
+
+        <div class="auth-footer">
+            <p>Don't have an account? <a href="/auth/register">Sign up</a></p>
+        </div>
+    </div>
+</div>
+
+{{#section 'scripts'}}
+<script src="/js/oauth-fallback.js"></script>
+<script>
+// Auto-focus first input
+document.addEventListener('DOMContentLoaded', function() {
+    const emailInput = document.getElementById('email');
+    if (emailInput && !emailInput.value) {
+        emailInput.focus();
+    }
+});
+
+// Form validation
+const form = document.querySelector('.auth-form');
+form.addEventListener('submit', function(e) {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value.trim();
+    
+    if (!email || !password) {
+        e.preventDefault();
+        alert('Please fill in all required fields.');
+        return false;
+    }
+    
+    // Simple email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        e.preventDefault();
+        alert('Please enter a valid email address.');
+        return false;
+    }
+});
+</script>
+{{/section}}

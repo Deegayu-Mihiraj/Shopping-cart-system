@@ -1,0 +1,139 @@
+{{#section 'head'}}
+<link rel="stylesheet" href="/css/product-detail.css">
+{{/section}}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            {{#each breadcrumbs}}
+                {{#if url}}
+                    <a href="{{url}}" class="breadcrumb-item">{{name}}</a>
+                {{else}}
+                    <span class="breadcrumb-item active">{{name}}</span>
+                {{/if}}
+                {{#unless @last}}<span class="breadcrumb-separator">/</span>{{/unless}}
+            {{/each}}
+        </nav>
+    </div>
+</div>
+
+<!-- Product Detail -->
+<div class="product-detail-container">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="product-images">
+                    <div class="main-image">
+                        <img src="{{#if product.images.[0].large}}{{product.images.[0].large}}{{else}}/images/placeholder.svg{{/if}}" alt="{{product.name}}">
+                    </div>
+                    <div class="thumbnail-images">
+                        {{#each product.images}}
+                        <div class="thumb">
+                            <img src="{{thumb}}" alt="{{alt}}">
+                        </div>
+                        {{/each}}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="product-info">
+                    <h1 class="product-name">{{product.name}}</h1>
+                    <div class="product-price">
+                        {{#if product.isOnSale}}
+                        <span class="sale-price">{{formatCurrency product.price}}</span>
+                        <span class="original-price">{{formatCurrency product.comparePrice}}</span>
+                        <span class="discount-badge">{{product.discountPercent}}% OFF</span>
+                        {{else}}
+                        <span class="current-price">{{formatCurrency product.price}}</span>
+                        {{/if}}
+                    </div>
+                    <div class="product-rating">
+                        {{#each (range product.rating.average)}}
+                        <i class="fas fa-star"></i>
+                        {{/each}}
+                        {{#each (range (subtract 5 product.rating.average))}}
+                        <i class="far fa-star"></i>
+                        {{/each}}
+                        <span class="rating-count">({{product.rating.count}} reviews)</span>
+                    </div>
+                    <div class="product-stock">
+                        <span class="stock-status {{product.stockStatus}}">{{product.stockStatus}}</span>
+                    </div>
+                    <div class="product-description">
+                        <p>{{{product.shortDescription}}}</p>
+                    </div>
+                    <div class="product-actions">
+                        <div class="quantity-selector">
+                            <button class="btn btn-outline-secondary" onclick="changeQuantity(-1)">-</button>
+                            <input type="text" id="quantity" value="1" min="1" max="{{product.inventory.quantity}}">
+                            <button class="btn btn-outline-secondary" onclick="changeQuantity(1)">+</button>
+                        </div>
+                        <button class="btn btn-primary add-to-cart" onclick="addToCart('{{product._id}}', document.getElementById('quantity').value)">
+                            <i class="fas fa-cart-plus"></i>
+                            Add to Cart
+                        </button>
+                        <button class="btn btn-outline-secondary add-to-wishlist" onclick="addToWishlist('{{product._id}}')">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="product-meta">
+                        <p><strong>SKU:</strong> {{product.sku}}</p>
+                        <p><strong>Category:</strong> <a href="/products?category={{product.category.slug}}">{{product.category.name}}</a></p>
+                        <p><strong>Tags:</strong>
+                            {{#each product.tags}}
+                            <a href="/products?tag={{this}}" class="tag">{{this}}</a>
+                            {{/each}}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <div class="product-full-description">
+                    <h3>Product Description</h3>
+                    <p>{{{product.description}}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Related Products -->
+<div class="related-products">
+    <div class="container">
+        <h2>Related Products</h2>
+        <div class="products-grid">
+            {{#each relatedProducts}}
+            <div class="product-card">
+                <a href="/products/{{_id}}" class="product-link">
+                    <div class="product-image">
+                        <img src="{{#if images.[0].thumb}}{{images.[0].thumb}}{{else}}/images/placeholder.svg{{/if}}" alt="{{name}}">
+                        {{#if isOnSale}}
+                        <span class="sale-badge">{{discountPercent}}% OFF</span>
+                        {{/if}}
+                    </div>
+                    <div class="product-content">
+                        <h3 class="product-name">{{name}}</h3>
+                        <div class="product-price">
+                            {{#if isOnSale}}
+                            <span class="sale-price">{{formatCurrency price}}</span>
+                            <span class="original-price">{{formatCurrency comparePrice}}</span>
+                            {{else}}
+                            <span class="current-price">{{formatCurrency price}}</span>
+                            {{/if}}
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {{/each}}
+        </div>
+    </div>
+</div>
+
+{{#section 'scripts'}}
+<script src="/js/product-detail.js"></script>
+<script src="/js/products.js"></script>
+{{/section}}

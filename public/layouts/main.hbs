@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Modern E-commerce Shopping Cart - Browse products, manage your cart, and shop with ease">
+    <meta name="keywords" content="shopping, cart, ecommerce, online store, products">
+    <title>{{title}} | ShopCart</title>
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/navigation.css">
+    <link rel="stylesheet" href="/css/icons-enhanced.css">
+    {{#each additionalCSS}}
+    <link rel="stylesheet" href="/css/{{this}}.css">
+    {{/each}}
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+    
+    <!-- Preconnect to external resources -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Page-specific head content -->
+    {{{_sections.head}}}
+</head>
+<body>
+    <!-- Announcement Bar (optional) -->
+    {{#if announcement}}
+    <div class="announcement-bar" id="announcement-bar">
+        <span>{{announcement}}</span>
+        <button class="announcement-close" onclick="hideAnnouncement()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    {{/if}}
+    
+    <!-- Main Header -->
+    <header class="header">
+        <nav class="navbar">
+            <!-- Brand Logo -->
+            <a href="/" class="navbar-brand">
+                <i class="fas fa-shopping-bag"></i>
+                ShopCart
+            </a>
+            
+            <!-- Search Bar (Desktop) -->
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" 
+                       class="search-input" 
+                       placeholder="Search products..." 
+                       id="search-input"
+                       autocomplete="off">
+                <div class="search-dropdown" id="search-dropdown">
+                    <!-- Search results will be populated here -->
+                </div>
+            </div>
+            
+            <!-- Desktop Navigation -->
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/" class="nav-link {{#if isHome}}active{{/if}}">
+                        <i class="fas fa-home"></i>
+                        Home
+                    </a>
+                </li>
+                
+                {{#unless isAdmin}}
+                <li class="nav-item">
+                    <a href="/products" class="nav-link {{#if isProducts}}active{{/if}}">
+                        <i class="fas fa-box"></i>
+                        Products
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/categories" class="nav-link {{#if isCategories}}active{{/if}}">
+                        <i class="fas fa-list"></i>
+                        Categories
+                    </a>
+                </li>
+                
+                <!-- Cart Icon -->
+                <li class="nav-item">
+                    <a href="/cart" class="cart-icon {{#if isCart}}active{{/if}}" title="Shopping Cart">
+                        <i class="fas fa-shopping-cart cart-icon-main"></i>
+                        <span class="cart-text">Cart</span>
+                        <span class="cart-badge" id="cart-count">{{cartItemCount}}</span>
+                    </a>
+                </li>
+                {{/unless}}
+                
+                <!-- User Menu -->
+                {{#if user}}
+                <li class="nav-item user-menu">
+                    <div class="user-avatar" title="{{user.firstName}} {{user.lastName}}">
+                        {{#if user.avatar}}
+                        <img src="{{user.avatar}}" alt="User Avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">
+                        {{else}}
+                        {{substring user.firstName 0 1}}{{substring user.lastName 0 1}}
+                        {{/if}}
+                    </div>
+                    <div class="user-dropdown">
+                        {{#if isAdmin}}
+                        <a href="/admin" class="dropdown-item">
+                            <i class="fas fa-tachometer-alt"></i>
+                            Admin Dashboard
+                        </a>
+                        <a href="/admin/products" class="dropdown-item">
+                            <i class="fas fa-box"></i>
+                            Manage Products
+                        </a>
+                        {{else}}
+                        <a href="/auth/profile" class="dropdown-item">
+                            <i class="fas fa-user"></i>
+                            My Account
+                        </a>
+                        <a href="/orders" class="dropdown-item {{#if isOrders}}active{{/if}}">
+                            <i class="fas fa-receipt"></i>
+                            My Orders
+                        </a>
+                        <a href="/wishlist" class="dropdown-item">
+                            <i class="fas fa-heart"></i>
+                            Wishlist
+                        </a>
+                        {{/if}}
+                        <div class="dropdown-divider"></div>
+                        <a href="/auth/logout" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </a>
+                    </div>
+                </li>
+                {{else}}
+                <!-- Guest User -->
+                <li class="nav-item">
+                    <a href="/auth/login" class="nav-link">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/auth/register" class="btn btn-primary btn-sm">
+                        Sign Up
+                    </a>
+                </li>
+                {{/if}}
+            </ul>
+            
+            <!-- Mobile Menu Button -->
+            <button class="mobile-menu-btn" id="mobile-menu-btn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </nav>
+        
+        <!-- Mobile Navigation -->
+        <div class="mobile-nav" id="mobile-nav">
+            <ul class="mobile-nav-list">
+                <!-- Mobile Search -->
+                <li class="mobile-nav-item">
+                    <div class="search-container" style="margin: 0; max-width: none;">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" 
+                               class="search-input" 
+                               placeholder="Search products..." 
+                               id="mobile-search-input"
+                               autocomplete="off">
+                    </div>
+                </li>
+                
+                <li class="mobile-nav-item">
+                    <a href="/" class="mobile-nav-link">
+                        <i class="fas fa-home"></i>
+                        Home
+                    </a>
+                </li>
+                
+                {{#unless isAdmin}}
+                <li class="mobile-nav-item">
+                    <a href="/products" class="mobile-nav-link">
+                        <i class="fas fa-box"></i>
+                        Products
+                    </a>
+                </li>
+                <li class="mobile-nav-item">
+                    <a href="/categories" class="mobile-nav-link">
+                        <i class="fas fa-list"></i>
+                        Categories
+                    </a>
+                </li>
+                <li class="mobile-nav-item">
+                    <a href="/cart" class="mobile-nav-link">
+                        <i class="fas fa-shopping-cart"></i>
+                        Cart (<span id="mobile-cart-count">{{cartItemCount}}</span>)
+                    </a>
+                </li>
+                {{/unless}}
+                
+                {{#if user}}
+                {{#if isAdmin}}
+                <li class="mobile-nav-item">
+                    <a href="/admin" class="mobile-nav-link">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Admin Dashboard
+                    </a>
+                </li>
+                <li class="mobile-nav-item">
+                    <a href="/admin/products" class="mobile-nav-link">
+                        <i class="fas fa-box"></i>
+                        Manage Products
+                    </a>
+                </li>
+                {{else}}
+                <li class="mobile-nav-item">
+                    <a href="/auth/profile" class="mobile-nav-link">
+                        <i class="fas fa-user"></i>
+                        My Account
+                    </a>
+                </li>
+                <li class="mobile-nav-item">
+                    <a href="/orders" class="mobile-nav-link {{#if isOrders}}active{{/if}}">
+                        <i class="fas fa-receipt"></i>
+                        My Orders
+                    </a>
+                </li>
+                <li class="mobile-nav-item">
+                    <a href="/wishlist" class="mobile-nav-link">
+                        <i class="fas fa-heart"></i>
+                        Wishlist
+                    </a>
+                </li>
+                {{/if}}
+                <li class="mobile-nav-item">
+                    <a href="/auth/logout" class="mobile-nav-link">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </a>
+                </li>
+                {{else}}
+                <li class="mobile-nav-item">
+                    <a href="/auth/login" class="mobile-nav-link">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login
+                    </a>
+                </li>
+                <li class="mobile-nav-item">
+                    <a href="/auth/register" class="mobile-nav-link">
+                        <i class="fas fa-user-plus"></i>
+                        Sign Up
+                    </a>
+                </li>
+                {{/if}}
+            </ul>
+        </div>
+    </header>
+    
+    <!-- Category Navigation (if categories are provided and user is not admin) -->
+    {{#if categories}}
+    {{#unless isAdmin}}
+    <nav class="category-nav">
+        <div class="category-nav-container">
+            <ul class="category-nav-list">
+                <li class="category-nav-item">
+                    <a href="/products" class="category-nav-link {{#unless currentCategory}}active{{/unless}}">
+                        <i class="fas fa-th-large category-icon"></i>
+                        All Products
+                    </a>
+                </li>
+                {{#each categories}}
+                <li class="category-nav-item">
+                    <a href="/products?category={{slug}}" 
+                       class="category-nav-link {{#if (eq ../currentCategory slug)}}active{{/if}}">
+                        {{#if icon}}
+                        <i class="{{icon}} category-icon"></i>
+                        {{else}}
+                        <i class="fas fa-folder category-icon"></i>
+                        {{/if}}
+                        {{name}}
+                    </a>
+                </li>
+                {{/each}}
+            </ul>
+        </div>
+    </nav>
+    {{/unless}}
+    {{/if}}
+    
+    <!-- Breadcrumb Navigation (if breadcrumbs are provided) -->
+    {{#if breadcrumbs}}
+    <div class="container">
+        <nav class="breadcrumb">
+            {{#each breadcrumbs}}
+            <div class="breadcrumb-item">
+                {{#if url}}
+                <a href="{{url}}" class="breadcrumb-link">{{name}}</a>
+                {{else}}
+                <span class="breadcrumb-current">{{name}}</span>
+                {{/if}}
+                {{#unless @last}}
+                <span class="breadcrumb-separator">/</span>
+                {{/unless}}
+            </div>
+            {{/each}}
+        </nav>
+    </div>
+    {{/if}}
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Flash Messages -->
+        {{#if messages}}
+        <div class="container">
+            {{#each messages.error}}
+            <div class="alert alert-error" role="alert">
+                <i class="fas fa-exclamation-circle"></i>
+                {{this}}
+                <button class="alert-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            {{/each}}
+            
+            {{#each messages.success}}
+            <div class="alert alert-success" role="alert">
+                <i class="fas fa-check-circle"></i>
+                {{this}}
+                <button class="alert-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            {{/each}}
+            
+            {{#each messages.warning}}
+            <div class="alert alert-warning" role="alert">
+                <i class="fas fa-exclamation-triangle"></i>
+                {{this}}
+                <button class="alert-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            {{/each}}
+            
+            {{#each messages.info}}
+            <div class="alert alert-info" role="alert">
+                <i class="fas fa-info-circle"></i>
+                {{this}}
+                <button class="alert-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            {{/each}}
+        </div>
+        {{/if}}
+        
+        <!-- Page Content -->
+        {{{body}}}
+    </main>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 class="footer-title">ShopCart</h3>
+                    <p class="footer-text">Your trusted online shopping destination with secure payments and fast delivery.</p>
+                    <div class="social-links">
+                        <a href="https://facebook.com/shopcart" class="social-link facebook-link" title="Follow us on Facebook" target="_blank" rel="noopener noreferrer">
+                            <i class="fab fa-facebook-f"></i>
+                            <span class="social-text">Facebook</span>
+                        </a>
+                        <a href="https://twitter.com/shopcart" class="social-link twitter-link" title="Follow us on Twitter" target="_blank" rel="noopener noreferrer">
+                            <i class="fab fa-twitter"></i>
+                            <span class="social-text">Twitter</span>
+                        </a>
+                        <a href="https://linkedin.com/company/shopcart" class="social-link linkedin-link" title="Connect on LinkedIn" target="_blank" rel="noopener noreferrer">
+                            <i class="fab fa-linkedin-in"></i>
+                            <span class="social-text">LinkedIn</span>
+                        </a>
+                        <a href="https://instagram.com/shopcart" class="social-link instagram-link" title="Follow us on Instagram" target="_blank" rel="noopener noreferrer">
+                            <i class="fab fa-instagram"></i>
+                            <span class="social-text">Instagram</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="/">Home</a></li>
+                        <li><a href="/products">Products</a></li>
+                        <li><a href="/categories">Categories</a></li>
+                        <li><a href="/about">About Us</a></li>
+                        <li><a href="/contact">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Customer Service</h4>
+                    <ul class="footer-links">
+                        <li><a href="/help">Help Center</a></li>
+                        <li><a href="/shipping">Shipping Info</a></li>
+                        <li><a href="/returns">Returns</a></li>
+                        <li><a href="/privacy">Privacy Policy</a></li>
+                        <li><a href="/terms">Terms of Service</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Newsletter</h4>
+                    <p class="footer-text">Subscribe to get updates on new products and offers.</p>
+                    <form class="newsletter-form" id="newsletter-form">
+                        <input type="email" 
+                               placeholder="Enter your email" 
+                               class="newsletter-input"
+                               required>
+                        <button type="submit" class="btn btn-primary">
+                            Subscribe
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 ShopCart. All rights reserved.</p>
+                <div class="payment-methods">
+                    <i class="fab fa-cc-visa"></i>
+                    <i class="fab fa-cc-mastercard"></i>
+                    <i class="fab fa-cc-paypal"></i>
+                    <i class="fab fa-cc-stripe"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Scripts -->
+    <script src="/js/main.js"></script>
+    <script src="/js/navigation.js"></script>
+    <script src="/js/search.js"></script>
+    <script src="/js/cart.js"></script>
+    <script src="/js/social-actions.js"></script>
+    {{#each additionalJS}}
+    <script src="/js/{{this}}.js"></script>
+    {{/each}}
+    
+    <!-- Inline Scripts -->
+    <script>
+        // Initialize app when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize navigation
+            if (typeof Navigation !== 'undefined') {
+                Navigation.init();
+            }
+            
+            // Initialize search
+            if (typeof Search !== 'undefined') {
+                Search.init();
+            }
+            
+            // Initialize cart
+            if (typeof Cart !== 'undefined') {
+                Cart.init();
+            }
+            
+            // Auto-hide flash messages
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    if (!alert.classList.contains('alert-error')) {
+                        alert.style.opacity = '0';
+                        setTimeout(() => alert.remove(), 300);
+                    }
+                });
+            }, 5000);
+        });
+        
+        // Global functions
+        function hideAnnouncement() {
+            const announcementBar = document.getElementById('announcement-bar');
+            if (announcementBar) {
+                announcementBar.style.display = 'none';
+                localStorage.setItem('announcementHidden', 'true');
+            }
+        }
+        
+        // Check if announcement was previously hidden
+        if (localStorage.getItem('announcementHidden') === 'true') {
+            const announcementBar = document.getElementById('announcement-bar');
+            if (announcementBar) {
+                announcementBar.style.display = 'none';
+            }
+        }
+    </script>
+    
+    <!-- Page-specific scripts -->
+    {{{_sections.scripts}}}
+</body>
+</html>

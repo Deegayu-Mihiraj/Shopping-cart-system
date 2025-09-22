@@ -1,0 +1,707 @@
+{{#section 'head'}}
+<link rel="stylesheet" href="/css/admin.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script src="/js/admin-global.js"></script>
+{{/section}}
+
+<div class="admin-layout">
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" id="mobileToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    {{> admin-sidebar isDashboard=true stats=stats}}
+
+    <!-- Admin Main Content -->
+    <div class="admin-main">
+        <div class="admin-header">
+            <div class="header-left">
+                <h1>
+                    <i class="fas fa-chart-line"></i>
+                    Inventory Dashboard
+                </h1>
+                <p class="header-subtitle">Manage your product catalog and inventory</p>
+            </div>
+            <div class="admin-actions">
+                <button class="btn btn-outline refresh-btn" onclick="refreshDashboard()">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </button>
+                <a href="/admin/products/add" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Add Product
+                </a>
+                <div class="admin-user">
+                    <span>{{user.firstName}}</span>
+                    <a href="/auth/logout" class="btn btn-sm btn-outline">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-content">
+            <!-- Key Metrics -->
+            <div class="metrics-grid">
+                <div class="metric-card primary">
+                    <div class="metric-icon">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3 id="total-products">{{stats.totalProducts}}</h3>
+                        <p>Active Products</p>
+                        <span class="metric-change">
+                            {{#if stats.inactiveProducts}}
+                            +{{stats.inactiveProducts}} inactive
+                            {{else}}
+                            All products active
+                            {{/if}}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="metric-card success">
+                    <div class="metric-icon">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3 id="total-orders">{{stats.totalOrders}}</h3>
+                        <p>Total Orders</p>
+                        <span class="metric-change">
+                            {{#if stats.pendingOrders}}
+                            {{stats.pendingOrders}} pending
+                            {{else}}
+                            All orders processed
+                            {{/if}}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="metric-card info">
+                    <div class="metric-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3 id="total-users">{{stats.totalUsers}}</h3>
+                        <p>Registered Users</p>
+                        <span class="metric-change">
+                            {{#if stats.newUsersToday}}
+                            +{{stats.newUsersToday}} today
+                            {{else}}
+                            No new users today
+                            {{/if}}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="metric-card success">
+                    <div class="metric-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3 id="total-revenue">{{formatCurrency stats.totalRevenue}}</h3>
+                        <p>Total Revenue</p>
+                        <span class="metric-change">
+                            {{#if stats.monthlyRevenue}}
+                            {{formatCurrency stats.monthlyRevenue}} this month
+                            {{else}}
+                            No sales this month
+                            {{/if}}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="metric-card primary">
+                    <div class="metric-icon">
+                        <i class="fas fa-warehouse"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3 id="inventory-value">{{formatCurrency stats.totalValue}}</h3>
+                        <p>Inventory Value</p>
+                        <span class="metric-change">Total stock value</span>
+                    </div>
+                </div>
+                
+                <div class="metric-card warning">
+                    <div class="metric-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3 id="low-stock">{{stats.lowStockProducts}}</h3>
+                        <p>Low Stock Items</p>
+                        <span class="metric-change">
+                            <a href="/admin/products?filter=lowstock">View all</a>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- Inventory Alerts -->
+                <div class="dashboard-panel priority">
+                    <div class="panel-header">
+                        <h2>
+                            <i class="fas fa-bell"></i>
+                            Stock Alerts
+                        </h2>
+                        <button class="btn btn-sm btn-outline" onclick="refreshStockAlerts()">
+                            <i class="fas fa-sync"></i>
+                        </button>
+                    </div>
+                    <div class="panel-content">
+                        {{#if criticalStockProducts}}
+                        <div class="stock-alerts" id="stock-alerts">
+                            {{#each criticalStockProducts}}
+                            <div class="alert-item {{#if (eq inventory.quantity 0)}}critical{{else}}warning{{/if}}">
+                                <div class="alert-icon">
+                                    {{#if (eq inventory.quantity 0)}}
+                                    <i class="fas fa-times-circle"></i>
+                                    {{else}}
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    {{/if}}
+                                </div>
+                                <div class="alert-info">
+                                    <strong>{{name}}</strong>
+                                    <span class="alert-category">{{category.name}}</span>
+                                    <span class="alert-stock">
+                                        {{#if (eq inventory.quantity 0)}}
+                                        Out of Stock
+                                        {{else}}
+                                        Only {{inventory.quantity}} left
+                                        {{/if}}
+                                    </span>
+                                </div>
+                                <div class="alert-actions">
+                                    <button class="btn btn-xs btn-primary" onclick="quickRestock('{{_id}}')">
+                                        <i class="fas fa-plus"></i>
+                                        Restock
+                                    </button>
+                                    <a href="/admin/products/{{_id}}/edit" class="btn btn-xs btn-outline">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            {{/each}}
+                        </div>
+                        {{else}}
+                        <div class="no-data">
+                            <i class="fas fa-check-circle"></i>
+                            <p>All products are well stocked!</p>
+                        </div>
+                        {{/if}}
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h2>
+                            <i class="fas fa-history"></i>
+                            Recent Activity
+                        </h2>
+                        <select class="filter-select" onchange="filterRecentActivity(this.value)">
+                            <option value="all">All Changes</option>
+                            <option value="added">Recently Added</option>
+                            <option value="updated">Recently Updated</option>
+                        </select>
+                    </div>
+                    <div class="panel-content">
+                        {{#if recentProducts}}
+                        <div class="activity-list" id="recent-activity">
+                            {{#each recentProducts}}
+                            <div class="activity-item" data-type="{{#if (eq createdAt updatedAt)}}added{{else}}updated{{/if}}">
+                                <div class="activity-icon {{#if (eq createdAt updatedAt)}}new{{else}}updated{{/if}}">
+                                    {{#if (eq createdAt updatedAt)}}
+                                    <i class="fas fa-plus"></i>
+                                    {{else}}
+                                    <i class="fas fa-edit"></i>
+                                    {{/if}}
+                                </div>
+                                <div class="activity-info">
+                                    <strong>{{name}}</strong>
+                                    <span class="activity-meta">
+                                        {{category.name}} • {{formatCurrency price}}
+                                        {{#if inventory.trackQuantity}}
+                                        • {{inventory.quantity}} in stock
+                                        {{/if}}
+                                    </span>
+                                    <span class="activity-time">
+                                        {{#if (eq createdAt updatedAt)}}
+                                        Added {{formatDate createdAt}}
+                                        {{else}}
+                                        Updated {{formatDate updatedAt}}
+                                        {{/if}}
+                                    </span>
+                                </div>
+                                <div class="activity-actions">
+                                    <a href="/admin/products/{{_id}}/edit" class="btn btn-xs btn-outline">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            {{/each}}
+                        </div>
+                        {{else}}
+                        <div class="no-data">
+                            <p>No recent activity</p>
+                        </div>
+                        {{/if}}
+                    </div>
+                </div>
+
+                <!-- Category Overview -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h2>
+                            <i class="fas fa-chart-pie"></i>
+                            Category Breakdown
+                        </h2>
+                        <button class="btn btn-sm btn-outline" onclick="toggleChartView()">
+                            <i class="fas fa-chart-bar"></i>
+                        </button>
+                    </div>
+                    <div class="panel-content">
+                        <div class="chart-container">
+                            <canvas id="categoryChart" width="400" height="200"></canvas>
+                        </div>
+                        <div class="category-list" id="category-breakdown">
+                            {{#each categoryStats}}
+                            <div class="category-item">
+                                <div class="category-info">
+                                    <strong>{{categoryInfo.[0].name}}</strong>
+                                    <span class="category-count">{{count}} products</span>
+                                </div>
+                                <div class="category-value">
+                                    {{formatCurrency totalValue}}
+                                </div>
+                            </div>
+                            {{/each}}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Orders -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h2>
+                            <i class="fas fa-shopping-bag"></i>
+                            Recent Orders
+                        </h2>
+                        <a href="/admin/orders" class="btn btn-sm btn-primary">
+                            View All
+                        </a>
+                    </div>
+                    <div class="panel-content">
+                        {{#if recentOrders}}
+                        <div class="orders-list">
+                            {{#each recentOrders}}
+                            <div class="order-item">
+                                <div class="order-info">
+                                    <strong>#{{orderNumber}}</strong>
+                                    <span class="order-customer">{{user.firstName}} {{user.lastName}}</span>
+                                    <span class="order-date">{{formatDate createdAt}}</span>
+                                </div>
+                                <div class="order-status">
+                                    <span class="status-badge status-{{status}}">{{capitalize status}}</span>
+                                </div>
+                                <div class="order-total">
+                                    {{formatCurrency total}}
+                                </div>
+                                <div class="order-actions">
+                                    <a href="/admin/orders/{{_id}}" class="btn btn-xs btn-outline">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            {{/each}}
+                        </div>
+                        {{else}}
+                        <div class="no-data">
+                            <i class="fas fa-shopping-bag"></i>
+                            <p>No recent orders</p>
+                        </div>
+                        {{/if}}
+                    </div>
+                </div>
+
+                <!-- User Analytics -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h2>
+                            <i class="fas fa-users"></i>
+                            User Analytics
+                        </h2>
+                        <button class="btn btn-sm btn-outline" onclick="refreshUserStats()">
+                            <i class="fas fa-sync"></i>
+                        </button>
+                    </div>
+                    <div class="panel-content">
+                        <div class="user-stats-grid">
+                            <div class="user-stat">
+                                <div class="user-stat-icon">
+                                    <i class="fas fa-user-plus"></i>
+                                </div>
+                                <div class="user-stat-info">
+                                    <h4>{{stats.newUsersWeek}}</h4>
+                                    <p>New This Week</p>
+                                </div>
+                            </div>
+                            <div class="user-stat">
+                                <div class="user-stat-icon">
+                                    <i class="fas fa-heart"></i>
+                                </div>
+                                <div class="user-stat-info">
+                                    <h4>{{stats.activeUsers}}</h4>
+                                    <p>Active Users</p>
+                                </div>
+                            </div>
+                            <div class="user-stat">
+                                <div class="user-stat-icon">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                                <div class="user-stat-info">
+                                    <h4>{{stats.usersWithOrders}}</h4>
+                                    <p>Customers</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="recent-users">
+                            <h4>Recent Registrations</h4>
+                            {{#if recentUsers}}
+                            {{#each recentUsers}}
+                            <div class="recent-user-item">
+                                <div class="user-avatar-small">
+                                    {{#if avatar}}
+                                    <img src="{{avatar}}" alt="{{firstName}} {{lastName}}">
+                                    {{else}}
+                                    {{substring firstName 0 1}}{{substring lastName 0 1}}
+                                    {{/if}}
+                                </div>
+                                <div class="user-info">
+                                    <strong>{{firstName}} {{lastName}}</strong>
+                                    <span>{{email}}</span>
+                                    <span class="join-date">{{formatDate createdAt}}</span>
+                                </div>
+                            </div>
+                            {{/each}}
+                            {{else}}
+                            <p>No recent users</p>
+                            {{/if}}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Performance -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h2>
+                            <i class="fas fa-server"></i>
+                            System Status
+                        </h2>
+                        <span class="status-indicator online"></span>
+                    </div>
+                    <div class="panel-content">
+                        <div class="system-stats">
+                            <div class="system-stat">
+                                <label>Database</label>
+                                <div class="stat-bar">
+                                    <div class="stat-fill" style="width: 85%"></div>
+                                </div>
+                                <span>Good</span>
+                            </div>
+                            <div class="system-stat">
+                                <label>Server Load</label>
+                                <div class="stat-bar">
+                                    <div class="stat-fill" style="width: 65%"></div>
+                                </div>
+                                <span>Normal</span>
+                            </div>
+                            <div class="system-stat">
+                                <label>Memory Usage</label>
+                                <div class="stat-bar">
+                                    <div class="stat-fill" style="width: 45%"></div>
+                                </div>
+                                <span>Low</span>
+                            </div>
+                        </div>
+                        <div class="system-actions">
+                            <button class="btn btn-sm btn-outline" onclick="clearCache()">
+                                <i class="fas fa-trash"></i>
+                                Clear Cache
+                            </button>
+                            <button class="btn btn-sm btn-outline" onclick="backupDatabase()">
+                                <i class="fas fa-download"></i>
+                                Backup DB
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h2>
+                            <i class="fas fa-bolt"></i>
+                            Quick Actions
+                        </h2>
+                    </div>
+                    <div class="panel-content">
+                        <div class="quick-actions-grid">
+                            <button class="quick-action-btn primary" onclick="location.href='/admin/products/add'">
+                                <i class="fas fa-plus-circle"></i>
+                                <span>Add Product</span>
+                            </button>
+                            
+                            <button class="quick-action-btn success" onclick="location.href='/admin/orders'">
+                                <i class="fas fa-shopping-bag"></i>
+                                <span>Manage Orders</span>
+                            </button>
+                            
+                            <button class="quick-action-btn info" onclick="location.href='/admin/users'">
+                                <i class="fas fa-users"></i>
+                                <span>User Management</span>
+                            </button>
+                            
+                            <button class="quick-action-btn warning" onclick="location.href='/admin/categories/add'">
+                                <i class="fas fa-tag"></i>
+                                <span>Add Category</span>
+                            </button>
+                            
+                            <button class="quick-action-btn secondary" onclick="exportInventory()">
+                                <i class="fas fa-download"></i>
+                                <span>Export Data</span>
+                            </button>
+                            
+                            <button class="quick-action-btn danger" onclick="location.href='/admin/settings'">
+                                <i class="fas fa-cog"></i>
+                                <span>Settings</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Restock Modal -->
+<div id="restockModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Quick Restock</h3>
+            <button class="modal-close" onclick="closeModal('restockModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>Add Stock Quantity</label>
+                <input type="number" id="restockQuantity" min="1" value="10" class="form-control">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('restockModal')">Cancel</button>
+            <button class="btn btn-success" onclick="confirmRestock()">Add Stock</button>
+        </div>
+    </div>
+</div>
+
+{{#section 'scripts'}}
+<script>
+// Dashboard-specific functionality
+
+// Dashboard functionality
+let currentRestockProductId = null;
+let categoryChart = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    initializeDashboard();
+    createCategoryChart();
+    
+    // Auto-refresh every 5 minutes
+    setInterval(refreshDashboard, 300000);
+});
+
+function initializeDashboard() {
+    // Add loading states and animations
+    const metricCards = document.querySelectorAll('.metric-card');
+    metricCards.forEach(card => {
+        card.addEventListener('click', function() {
+            const metric = this.querySelector('h3').textContent;
+            console.log('Clicked metric:', metric);
+        });
+    });
+}
+
+function createCategoryChart() {
+    const ctx = document.getElementById('categoryChart');
+    if (!ctx) return;
+    
+    const categoryData = {{{json categoryStats}}};
+    const labels = categoryData.map(item => item.categoryInfo[0]?.name || 'Uncategorized');
+    const data = categoryData.map(item => item.count);
+    const colors = ['#3498db', '#e74c3c', '#f39c12', '#27ae60', '#9b59b6', '#1abc9c'];
+    
+    categoryChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data,
+                backgroundColor: colors,
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true
+                    }
+                }
+            }
+        }
+    });
+}
+
+function refreshDashboard() {
+    const refreshBtn = document.querySelector('.refresh-btn i');
+    refreshBtn.classList.add('fa-spin');
+    
+    // Simulate refresh (in real implementation, make AJAX call)
+    setTimeout(() => {
+        refreshBtn.classList.remove('fa-spin');
+        showNotification('Dashboard refreshed!', 'success');
+    }, 1000);
+}
+
+function quickRestock(productId) {
+    currentRestockProductId = productId;
+    document.getElementById('restockModal').style.display = 'flex';
+}
+
+function confirmRestock() {
+    const quantity = document.getElementById('restockQuantity').value;
+    if (!quantity || quantity < 1) {
+        showNotification('Please enter a valid quantity', 'error');
+        return;
+    }
+    
+    // In real implementation, make AJAX call to update stock
+    fetch(`/admin/products/${currentRestockProductId}/restock`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ quantity: parseInt(quantity) })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification(`Added ${quantity} items to stock!`, 'success');
+            closeModal('restockModal');
+            refreshStockAlerts();
+        } else {
+            showNotification('Failed to update stock', 'error');
+        }
+    })
+    .catch(error => {
+        showNotification('Error updating stock', 'error');
+    });
+}
+
+function refreshStockAlerts() {
+    // Simulate refresh of stock alerts
+    const alertsContainer = document.getElementById('stock-alerts');
+    alertsContainer.style.opacity = '0.5';
+    
+    setTimeout(() => {
+        alertsContainer.style.opacity = '1';
+        showNotification('Stock alerts refreshed', 'info');
+    }, 500);
+}
+
+function filterRecentActivity(type) {
+    const items = document.querySelectorAll('#recent-activity .activity-item');
+    items.forEach(item => {
+        if (type === 'all' || item.dataset.type === type) {
+            item.style.display = 'flex';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+
+function toggleChartView() {
+    const chart = document.querySelector('.chart-container');
+    const list = document.getElementById('category-breakdown');
+    
+    if (chart.style.display === 'none') {
+        chart.style.display = 'block';
+        list.style.display = 'none';
+    } else {
+        chart.style.display = 'none';
+        list.style.display = 'block';
+    }
+}
+
+function bulkUpdateStock() {
+    showNotification('Bulk update feature coming soon!', 'info');
+}
+
+function exportInventory() {
+    showNotification('Exporting inventory data...', 'info');
+    // In real implementation, trigger download
+}
+
+function showImageUploader() {
+    showNotification('Bulk image upload feature coming soon!', 'info');
+}
+
+function cleanupInactive() {
+    if (confirm('This will remove all inactive products. Continue?')) {
+        showNotification('Cleanup feature coming soon!', 'info');
+    }
+}
+
+function refreshUserStats() {
+    showNotification('Refreshing user statistics...', 'info');
+    // In real implementation, make AJAX call to refresh user stats
+    setTimeout(() => {
+        showNotification('User statistics updated!', 'success');
+    }, 1000);
+}
+
+function clearCache() {
+    if (confirm('This will clear all cached data. Continue?')) {
+        showNotification('Clearing cache...', 'info');
+        // In real implementation, make AJAX call to clear cache
+        setTimeout(() => {
+            showNotification('Cache cleared successfully!', 'success');
+        }, 1500);
+    }
+}
+
+function backupDatabase() {
+    showNotification('Creating database backup...', 'info');
+    // In real implementation, trigger database backup
+    setTimeout(() => {
+        showNotification('Database backup created!', 'success');
+    }, 2000);
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+// Dashboard uses global showNotification and keyboard shortcuts from admin-global.js
+</script>
+{{/section}}

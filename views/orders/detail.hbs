@@ -1,0 +1,746 @@
+{{!-- Order Detail Page Template --}}
+
+<!-- Order Header -->
+<section class="order-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">Home</a>
+            <span class="separator">/</span>
+            {{#if user}}
+            <a href="/orders">My Orders</a>
+            <span class="separator">/</span>
+            {{/if}}
+            <span class="current">Order {{order.orderNumber}}</span>
+        </div>
+        
+        <div class="order-title-section">
+            <div class="order-title-info">
+                <h1 class="page-title">Order {{order.orderNumber}}</h1>
+                <p class="order-date">
+                    <i class="far fa-calendar"></i>
+                    Placed on {{formatDate order.createdAt}}
+                </p>
+            </div>
+            <div class="order-status-badge">
+                <span class="status-badge status-{{order.status}}">
+                    {{#if (eq order.status "confirmed")}}
+                        <i class="fas fa-check-circle"></i>
+                        Confirmed
+                    {{else if (eq order.status "processing")}}
+                        <i class="fas fa-cogs"></i>
+                        Processing
+                    {{else if (eq order.status "shipped")}}
+                        <i class="fas fa-shipping-fast"></i>
+                        Shipped
+                    {{else if (eq order.status "delivered")}}
+                        <i class="fas fa-home"></i>
+                        Delivered
+                    {{else if (eq order.status "cancelled")}}
+                        <i class="fas fa-times-circle"></i>
+                        Cancelled
+                    {{else}}
+                        {{order.status}}
+                    {{/if}}
+                </span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Order Content -->
+<section class="order-content section-padding">
+    <div class="container">
+        <div class="order-layout">
+            <!-- Main Order Info -->
+            <div class="order-main">
+                <!-- Order Timeline -->
+                <div class="order-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-route"></i>
+                        Order Progress
+                    </h2>
+                    
+                    <div class="order-timeline">
+                        {{#each timeline}}
+                        <div class="timeline-item {{#if completed}}completed{{/if}}">
+                            <div class="timeline-icon">
+                                <i class="{{icon}}"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h4 class="timeline-title">{{label}}</h4>
+                                {{#if date}}
+                                <p class="timeline-date">{{formatDate date}}</p>
+                                {{else if completed}}
+                                <p class="timeline-date">In progress...</p>
+                                {{else}}
+                                <p class="timeline-date">Pending</p>
+                                {{/if}}
+                            </div>
+                        </div>
+                        {{/each}}
+                    </div>
+                    
+                    {{#if order.trackingNumber}}
+                    <div class="tracking-section">
+                        <div class="tracking-info">
+                            <h4>Track Your Package</h4>
+                            <div class="tracking-details">
+                                <span class="tracking-label">Tracking Number:</span>
+                                <span class="tracking-number">{{order.trackingNumber}}</span>
+                                <button class="btn btn-outline btn-sm" onclick="copyTrackingNumber()">
+                                    <i class="fas fa-copy"></i>
+                                    Copy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {{/if}}
+                </div>
+                
+                <!-- Order Items -->
+                <div class="order-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-box"></i>
+                        Order Items
+                    </h2>
+                    
+                    <div class="order-items">
+                        {{#each order.items}}
+                        <div class="order-item">
+                            <div class="item-image">
+                                <img src="{{#if productSnapshot.images.[0].url}}{{productSnapshot.images.[0].url}}{{else if product.images.[0].url}}{{product.images.[0].url}}{{else}}/images/placeholder.svg{{/if}}" 
+                                     alt="{{#if productSnapshot.name}}{{productSnapshot.name}}{{else}}{{product.name}}{{/if}}"
+                                     onerror="this.src='/images/placeholder.svg'">
+                            </div>
+                            <div class="item-details">
+                                <h4 class="item-name">
+                                    {{#if productSnapshot.name}}{{productSnapshot.name}}{{else}}{{product.name}}{{/if}}
+                                </h4>
+                                <p class="item-price">{{formatCurrency price}} each</p>
+                                <p class="item-quantity">Quantity: {{quantity}}</p>
+                            </div>
+                            <div class="item-total">
+                                <span class="total-price">{{formatCurrency subtotal}}</span>
+                            </div>
+                            {{#if ../order.user}}
+                            <div class="item-actions">
+                                {{#if (eq ../../order.status "delivered")}}
+                                <button class="btn btn-outline btn-sm" onclick="reviewProduct('{{product._id}}')">
+                                    <i class="fas fa-star"></i>
+                                    Review
+                                </button>
+                                {{/if}}
+                                {{#if product._id}}
+                                <a href="/products/{{product._id}}" class="btn btn-ghost btn-sm">
+                                    <i class="fas fa-eye"></i>
+                                    View Product
+                                </a>
+                                {{/if}}
+                            </div>
+                            {{/if}}
+                        </div>
+                        {{/each}}
+                    </div>
+                </div>
+                
+                {{#if order.deliveryInstructions}}
+                <!-- Delivery Instructions -->
+                <div class="order-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-sticky-note"></i>
+                        Delivery Instructions
+                    </h2>
+                    <div class="delivery-instructions">
+                        <p>{{order.deliveryInstructions}}</p>
+                    </div>
+                </div>
+                {{/if}}
+            </div>
+            
+            <!-- Order Sidebar -->
+            <div class="order-sidebar">
+                <!-- Order Summary -->
+                <div class="order-summary-card card">
+                    <h3 class="summary-title">Order Summary</h3>
+                    
+                    <div class="summary-line">
+                        <span class="label">Subtotal</span>
+                        <span class="value">{{formatCurrency order.totals.subtotal}}</span>
+                    </div>
+                    
+                    {{#if order.totals.discount}}
+                    <div class="summary-line discount">
+                        <span class="label">Discount</span>
+                        <span class="value">-{{formatCurrency order.totals.discount}}</span>
+                    </div>
+                    {{/if}}
+                    
+                    <div class="summary-line">
+                        <span class="label">Shipping</span>
+                        <span class="value">
+                            {{#if (eq order.totals.shipping 0)}}
+                                <span class="free-shipping">FREE</span>
+                            {{else}}
+                                {{formatCurrency order.totals.shipping}}
+                            {{/if}}
+                        </span>
+                    </div>
+                    
+                    <div class="summary-line">
+                        <span class="label">Tax</span>
+                        <span class="value">{{formatCurrency order.totals.tax}}</span>
+                    </div>
+                    
+                    <div class="summary-divider"></div>
+                    
+                    <div class="summary-line total">
+                        <span class="label">Total</span>
+                        <span class="value">{{formatCurrency order.totals.total}}</span>
+                    </div>
+                    
+                    {{#if (eq order.status "delivered")}}
+                    <div class="estimated-delivery">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>Delivered on {{formatDate estimatedDeliveryDate}}</span>
+                    </div>
+                    {{else if estimatedDeliveryDate}}
+                    <div class="estimated-delivery">
+                        <i class="fas fa-truck"></i>
+                        <span>Estimated delivery: {{formatDate estimatedDeliveryDate}}</span>
+                    </div>
+                    {{/if}}
+                </div>
+                
+                <!-- Shipping Address -->
+                <div class="address-card card">
+                    <h3 class="card-title">
+                        <i class="fas fa-map-marker-alt"></i>
+                        Shipping Address
+                    </h3>
+                    <div class="address-info">
+                        <p><strong>{{order.shippingAddress.firstName}} {{order.shippingAddress.lastName}}</strong></p>
+                        <p>{{order.shippingAddress.street}}</p>
+                        <p>{{order.shippingAddress.city}}, {{order.shippingAddress.state}} {{order.shippingAddress.zipCode}}</p>
+                        <p>{{order.shippingAddress.country}}</p>
+                        {{#if order.shippingAddress.phone}}
+                        <p class="phone"><i class="fas fa-phone"></i> {{order.shippingAddress.phone}}</p>
+                        {{/if}}
+                    </div>
+                </div>
+                
+                <!-- Payment Information -->
+                <div class="payment-card card">
+                    <h3 class="card-title">
+                        <i class="fas fa-credit-card"></i>
+                        Payment Information
+                    </h3>
+                    <div class="payment-info">
+                        <div class="payment-method">
+                            {{#if (eq order.paymentMethod "credit_card")}}
+                            <i class="fas fa-credit-card"></i>
+                            <span>Credit Card ending in {{order.paymentDetails.cardLast4}}</span>
+                            {{else if (eq order.paymentMethod "paypal")}}
+                            <i class="fab fa-paypal"></i>
+                            <span>PayPal</span>
+                            {{else}}
+                            <span>{{order.paymentMethod}}</span>
+                            {{/if}}
+                        </div>
+                        <div class="payment-status">
+                            <span class="status-badge status-success">
+                                <i class="fas fa-check"></i>
+                                {{order.paymentDetails.paymentStatus}}
+                            </span>
+                        </div>
+                        {{#if order.paymentDetails.transactionId}}
+                        <div class="transaction-id">
+                            <small>Transaction ID: {{order.paymentDetails.transactionId}}</small>
+                        </div>
+                        {{/if}}
+                    </div>
+                </div>
+                
+                <!-- Order Actions -->
+                <div class="order-actions-card card">
+                    <h3 class="card-title">Order Actions</h3>
+                    <div class="action-buttons">
+                        {{#if (eq order.status "confirmed")}}
+                        <button class="btn btn-outline btn-danger btn-full" onclick="cancelOrder('{{order._id}}')">
+                            <i class="fas fa-times"></i>
+                            Cancel Order
+                        </button>
+                        {{/if}}
+                        
+                        <a href="/orders/{{order._id}}/invoice" class="btn btn-ghost btn-full" target="_blank">
+                            <i class="fas fa-file-pdf"></i>
+                            Download Invoice
+                        </a>
+                        
+                        <button class="btn btn-ghost btn-full" onclick="contactSupport()">
+                            <i class="fas fa-headset"></i>
+                            Contact Support
+                        </button>
+                        
+                        {{#if user}}
+                        <a href="/orders" class="btn btn-outline btn-full">
+                            <i class="fas fa-arrow-left"></i>
+                            Back to Orders
+                        </a>
+                        {{else}}
+                        <a href="/" class="btn btn-outline btn-full">
+                            <i class="fas fa-home"></i>
+                            Continue Shopping
+                        </a>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Order Detail Styles -->
+<style>
+.order-header {
+    background-color: var(--bg-secondary);
+    padding: var(--spacing-lg) 0;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.breadcrumb {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-sm);
+}
+
+.breadcrumb a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+.breadcrumb .separator {
+    margin: 0 var(--spacing-xs);
+}
+
+.order-title-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.page-title {
+    font-size: 2.5rem;
+    margin-bottom: var(--spacing-sm);
+    color: var(--text-primary);
+}
+
+.order-date {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    color: var(--text-secondary);
+    font-size: 1rem;
+    margin: 0;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-confirmed {
+    background-color: var(--info-color-light);
+    color: var(--info-color);
+}
+
+.status-processing {
+    background-color: var(--warning-color-light);
+    color: var(--warning-color);
+}
+
+.status-shipped {
+    background-color: var(--primary-color-light);
+    color: var(--primary-color);
+}
+
+.status-delivered {
+    background-color: var(--success-color-light);
+    color: var(--success-color);
+}
+
+.status-cancelled {
+    background-color: var(--error-color-light);
+    color: var(--error-color);
+}
+
+.status-success {
+    background-color: var(--success-color-light);
+    color: var(--success-color);
+}
+
+.order-layout {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: var(--spacing-xl);
+}
+
+.order-section {
+    background: var(--bg-primary);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-xl);
+    margin-bottom: var(--spacing-lg);
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: 1.5rem;
+    margin-bottom: var(--spacing-lg);
+    color: var(--text-primary);
+}
+
+.order-timeline {
+    position: relative;
+    padding-left: var(--spacing-lg);
+}
+
+.order-timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: var(--gray-300);
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: var(--spacing-lg);
+    padding-left: var(--spacing-xl);
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+}
+
+.timeline-icon {
+    position: absolute;
+    left: -22px;
+    top: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--gray-300);
+    color: var(--text-inverse);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+}
+
+.timeline-item.completed .timeline-icon {
+    background-color: var(--success-color);
+}
+
+.timeline-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0 0 var(--spacing-xs) 0;
+    color: var(--text-primary);
+}
+
+.timeline-item.completed .timeline-title {
+    color: var(--success-color);
+}
+
+.timeline-date {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    margin: 0;
+}
+
+.tracking-section {
+    margin-top: var(--spacing-lg);
+    padding-top: var(--spacing-lg);
+    border-top: 1px solid var(--gray-200);
+}
+
+.tracking-info h4 {
+    margin-bottom: var(--spacing-sm);
+}
+
+.tracking-details {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    flex-wrap: wrap;
+}
+
+.tracking-number {
+    font-family: monospace;
+    font-weight: 600;
+    color: var(--primary-color);
+    background-color: var(--gray-100);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-sm);
+}
+
+.order-items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.order-item {
+    display: grid;
+    grid-template-columns: 100px 1fr auto auto;
+    gap: var(--spacing-md);
+    align-items: center;
+    padding: var(--spacing-md);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-primary);
+}
+
+.order-item .item-image {
+    width: 100px;
+    height: 100px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.order-item .item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.item-details {
+    min-width: 0;
+}
+
+.item-name {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0 0 var(--spacing-xs) 0;
+    color: var(--text-primary);
+}
+
+.item-price {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    margin: 0 0 var(--spacing-xs) 0;
+}
+
+.item-quantity {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    margin: 0;
+}
+
+.order-item .item-total {
+    text-align: right;
+}
+
+.total-price {
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--text-primary);
+}
+
+.item-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.delivery-instructions {
+    background-color: var(--bg-secondary);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--primary-color);
+}
+
+.order-sidebar {
+    position: sticky;
+    top: var(--spacing-lg);
+    height: fit-content;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.order-summary-card,
+.address-card,
+.payment-card,
+.order-actions-card {
+    padding: var(--spacing-lg);
+}
+
+.summary-title,
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin: 0 0 var(--spacing-lg) 0;
+    padding-bottom: var(--spacing-md);
+    border-bottom: 1px solid var(--gray-200);
+    color: var(--text-primary);
+}
+
+.summary-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-sm);
+}
+
+.summary-line.discount .value {
+    color: var(--success-color);
+}
+
+.summary-line.total {
+    font-weight: 700;
+    font-size: 1.125rem;
+    margin-bottom: 0;
+}
+
+.free-shipping {
+    color: var(--success-color);
+    font-weight: 600;
+}
+
+.summary-divider {
+    height: 1px;
+    background-color: var(--gray-200);
+    margin: var(--spacing-md) 0;
+}
+
+.estimated-delivery {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-md);
+    padding: var(--spacing-sm);
+    background-color: var(--info-color-light);
+    color: var(--info-color);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+}
+
+.address-info p {
+    margin-bottom: var(--spacing-xs);
+    line-height: 1.4;
+}
+
+.address-info .phone {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-sm);
+    color: var(--text-secondary);
+}
+
+.payment-method {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-sm);
+}
+
+.payment-status {
+    margin-bottom: var(--spacing-sm);
+}
+
+.transaction-id {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+@media (max-width: 1024px) {
+    .order-layout {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-lg);
+    }
+    
+    .order-sidebar {
+        position: static;
+    }
+}
+
+@media (max-width: 768px) {
+    .order-title-section {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-sm);
+    }
+    
+    .order-item {
+        grid-template-columns: 80px 1fr;
+        gap: var(--spacing-sm);
+    }
+    
+    .order-item .item-image {
+        width: 80px;
+        height: 80px;
+    }
+    
+    .order-item .item-total,
+    .item-actions {
+        grid-column: 2;
+        justify-self: start;
+        margin-top: var(--spacing-sm);
+    }
+    
+    .item-actions {
+        flex-direction: row;
+    }
+}
+</style>
+
+<!-- Order Detail JavaScript -->
+<script>
+function copyTrackingNumber() {
+    const trackingNumber = '{{order.trackingNumber}}';
+    navigator.clipboard.writeText(trackingNumber).then(() => {
+        App.showNotification('Tracking number copied to clipboard', 'success');
+    }).catch(() => {
+        App.showNotification('Could not copy tracking number', 'error');
+    });
+}
+
+function cancelOrder(orderId) {
+    if (confirm('Are you sure you want to cancel this order? This action cannot be undone.')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/orders/${orderId}/cancel`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+function reviewProduct(productId) {
+    // In a real application, this would open a review form
+    App.showNotification('Product review feature not implemented in demo', 'info');
+}
+
+function contactSupport() {
+    // In a real application, this would open a support chat or form
+    App.showNotification('Support contact feature not implemented in demo', 'info');
+}
+</script>

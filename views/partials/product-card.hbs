@@ -1,0 +1,330 @@
+<!-- Enhanced Product Card with Social Sharing and Actions -->
+<div class="card product-card h-100 position-relative">
+    <!-- Product Image -->
+    <div class="card-img-container position-relative">
+        {{#if images.length}}
+        <img src="{{images.[0]}}" 
+             class="card-img-top product-image" 
+             alt="{{name}}"
+             loading="lazy">
+        {{else}}
+        <div class="card-img-top product-image-placeholder d-flex align-items-center justify-content-center">
+            <i class="fas fa-image fa-3x text-muted"></i>
+        </div>
+        {{/if}}
+        
+        <!-- Product Badge (if on sale, new, etc.) -->
+        {{#if sale}}
+        <div class="product-badge sale-badge">
+            <i class="fas fa-tag me-1"></i>
+            Sale
+        </div>
+        {{/if}}
+        {{#if isNew}}
+        <div class="product-badge new-badge">
+            <i class="fas fa-star me-1"></i>
+            New
+        </div>
+        {{/if}}
+        
+        <!-- Product Overlay (shows on hover) -->
+        <div class="product-overlay">
+            <div class="overlay-main-actions">
+                <a href="/products/{{_id}}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-eye me-2"></i>
+                    View Details
+                </a>
+                <button class="btn btn-success btn-sm" 
+                        onclick="window.Cart && Cart.addToCart('{{_id}}', 1)"
+                        data-tooltip="Add to Cart">
+                    <i class="fas fa-cart-plus me-2"></i>
+                    Add to Cart
+                </button>
+            </div>
+            
+            <div class="overlay-secondary-actions">
+                <!-- Wishlist Button -->
+                <button class="btn btn-wishlist {{#if isInWishlist}}btn-danger{{else}}btn-outline-danger{{/if}}" 
+                        data-product-id="{{_id}}"
+                        data-tooltip="{{#if isInWishlist}}Remove from Wishlist{{else}}Add to Wishlist{{/if}}">
+                    <i class="{{#if isInWishlist}}fas{{else}}far{{/if}} fa-heart"></i>
+                </button>
+                
+                <!-- Social Sharing Buttons -->
+                <button class="btn btn-facebook" 
+                        onclick="window.socialActions.shareProduct('{{_id}}', '{{name}}').facebook()"
+                        data-tooltip="Share on Facebook">
+                    <i class="fab fa-facebook-f"></i>
+                </button>
+                
+                <button class="btn btn-twitter" 
+                        onclick="window.socialActions.shareProduct('{{_id}}', '{{name}}').twitter()"
+                        data-tooltip="Share on Twitter">
+                    <i class="fab fa-twitter"></i>
+                </button>
+                
+                <button class="btn btn-linkedin" 
+                        onclick="window.socialActions.shareProduct('{{_id}}', '{{name}}').linkedin()"
+                        data-tooltip="Share on LinkedIn">
+                    <i class="fab fa-linkedin-in"></i>
+                </button>
+                
+                <button class="btn btn-copy" 
+                        onclick="window.socialActions.shareProduct('{{_id}}', '{{name}}').copy()"
+                        data-tooltip="Copy Link">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Product Details -->
+    <div class="card-body d-flex flex-column">
+        <!-- Product Category -->
+        {{#if category}}
+        <div class="product-category mb-2">
+            <a href="/products?category={{category.slug}}" class="text-muted text-decoration-none">
+                <small>
+                    {{#if category.icon}}
+                    <i class="{{category.icon}} me-1"></i>
+                    {{/if}}
+                    {{category.name}}
+                </small>
+            </a>
+        </div>
+        {{/if}}
+        
+        <!-- Product Name -->
+        <h5 class="card-title">
+            <a href="/products/{{_id}}" class="text-decoration-none">{{name}}</a>
+        </h5>
+        
+        <!-- Product Description -->
+        <p class="card-text product-description flex-grow-1">
+            {{#if shortDescription}}
+            {{shortDescription}}
+            {{else}}
+            {{truncate description 100}}
+            {{/if}}
+        </p>
+        
+        <!-- Product Rating -->
+        {{#if averageRating}}
+        <div class="product-rating mb-2">
+            <div class="rating-stars">
+                {{#repeat averageRating}}
+                <i class="fas fa-star text-warning"></i>
+                {{/repeat}}
+                {{#repeat (subtract 5 averageRating)}}
+                <i class="far fa-star text-muted"></i>
+                {{/repeat}}
+            </div>
+            <small class="text-muted ms-2">({{reviewCount}} reviews)</small>
+        </div>
+        {{/if}}
+        
+        <!-- Product Price -->
+        <div class="product-price-section mt-auto">
+            <div class="price-container d-flex align-items-center justify-content-between">
+                <div class="price-info">
+                    {{#if sale}}
+                    <span class="original-price text-muted text-decoration-line-through me-2">
+                        ${{originalPrice}}
+                    </span>
+                    <span class="sale-price text-danger fw-bold fs-5">
+                        ${{salePrice}}
+                    </span>
+                    <div class="discount-percentage">
+                        <small class="badge bg-danger">
+                            Save {{discountPercentage}}%
+                        </small>
+                    </div>
+                    {{else}}
+                    <span class="current-price fw-bold fs-5 text-primary">
+                        ${{price}}
+                    </span>
+                    {{/if}}
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="quick-actions d-flex gap-1">
+                    <button class="btn btn-outline-primary btn-sm" 
+                            onclick="window.Cart && Cart.addToCart('{{_id}}', 1)"
+                            data-tooltip="Quick Add to Cart">
+                        <i class="fas fa-cart-plus"></i>
+                    </button>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary btn-sm" 
+                                type="button" 
+                                data-bs-toggle="dropdown" 
+                                aria-expanded="false"
+                                data-tooltip="More Actions">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="/products/{{_id}}">
+                                    <i class="fas fa-eye me-2"></i>View Details
+                                </a>
+                            </li>
+                            <li>
+                                <button class="dropdown-item btn-wishlist" 
+                                        data-product-id="{{_id}}">
+                                    <i class="{{#if isInWishlist}}fas{{else}}far{{/if}} fa-heart me-2"></i>
+                                    {{#if isInWishlist}}Remove from Wishlist{{else}}Add to Wishlist{{/if}}
+                                </button>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li class="dropdown-header">Share Product</li>
+                            <li>
+                                <button class="dropdown-item" 
+                                        onclick="window.socialActions.shareProduct('{{_id}}', '{{name}}').facebook()">
+                                    <i class="fab fa-facebook-f me-2"></i>Facebook
+                                </button>
+                            </li>
+                            <li>
+                                <button class="dropdown-item" 
+                                        onclick="window.socialActions.shareProduct('{{_id}}', '{{name}}').twitter()">
+                                    <i class="fab fa-twitter me-2"></i>Twitter
+                                </button>
+                            </li>
+                            <li>
+                                <button class="dropdown-item" 
+                                        onclick="window.socialActions.shareProduct('{{_id}}', '{{name}}').linkedin()">
+                                    <i class="fab fa-linkedin-in me-2"></i>LinkedIn
+                                </button>
+                            </li>
+                            <li>
+                                <button class="dropdown-item" 
+                                        onclick="window.socialActions.shareProduct('{{_id}}', '{{name}}').copy()">
+                                    <i class="fas fa-copy me-2"></i>Copy Link
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Stock Status -->
+        {{#if stock}}
+        <div class="stock-status mt-2">
+            {{#if (gt stock 10)}}
+            <small class="text-success">
+                <i class="fas fa-check-circle me-1"></i>
+                In Stock ({{stock}} available)
+            </small>
+            {{else if (gt stock 0)}}
+            <small class="text-warning">
+                <i class="fas fa-exclamation-circle me-1"></i>
+                Low Stock ({{stock}} left)
+            </small>
+            {{else}}
+            <small class="text-danger">
+                <i class="fas fa-times-circle me-1"></i>
+                Out of Stock
+            </small>
+            {{/if}}
+        </div>
+        {{/if}}
+    </div>
+</div>
+
+<style>
+.product-card {
+    transition: all 0.3s ease;
+    border: 1px solid #e9ecef;
+    overflow: hidden;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.card-img-container {
+    overflow: hidden;
+    height: 250px;
+}
+
+.product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.product-card:hover .product-image {
+    transform: scale(1.05);
+}
+
+.product-image-placeholder {
+    background: #f8f9fa;
+    height: 100%;
+}
+
+.product-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    z-index: 2;
+}
+
+.sale-badge {
+    background: #dc3545;
+    color: white;
+}
+
+.new-badge {
+    background: #28a745;
+    color: white;
+}
+
+.product-description {
+    font-size: 0.9rem;
+    color: #6c757d;
+    line-height: 1.4;
+}
+
+.rating-stars {
+    display: inline-block;
+}
+
+.price-container {
+    border-top: 1px solid #e9ecef;
+    padding-top: 1rem;
+    margin-top: 1rem;
+}
+
+.original-price {
+    font-size: 0.9rem;
+}
+
+.current-price, .sale-price {
+    font-size: 1.1rem !important;
+}
+
+.discount-percentage {
+    margin-top: 0.25rem;
+}
+
+.quick-actions .btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stock-status {
+    font-size: 0.8rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    background: rgba(0,0,0,0.05);
+}
+</style>

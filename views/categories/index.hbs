@@ -1,0 +1,222 @@
+{{#section 'head'}}
+<link rel="stylesheet" href="/css/categories.css">
+{{/section}}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            {{#each breadcrumbs}}
+                {{#if url}}
+                    <a href="{{url}}" class="breadcrumb-item">{{name}}</a>
+                {{else}}
+                    <span class="breadcrumb-item active">{{name}}</span>
+                {{/if}}
+                {{#unless @last}}<span class="breadcrumb-separator">/</span>{{/unless}}
+            {{/each}}
+        </nav>
+        
+        <h1 class="page-title">Shop by Categories</h1>
+        <p class="page-description">Explore our wide range of product categories and find exactly what you're looking for.</p>
+    </div>
+</div>
+
+<!-- Categories Stats -->
+<div class="categories-stats">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-tags"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{stats.totalCategories}}</h3>
+                    <p>Categories</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{stats.parentCategoriesCount}}</h3>
+                    <p>Main Categories</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{stats.totalProducts}}</h3>
+                    <p>Products</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Categories Grid -->
+<div class="categories-section">
+    <div class="container">
+        {{#if categories}}
+        <div class="categories-grid">
+            {{#each categoryTree}}
+            <div class="category-card">
+                <a href="/categories/{{slug}}" class="category-link">
+                    <div class="category-image">
+                        {{#if image.medium}}
+                        <img src="{{image.medium}}" alt="{{image.alt}}" loading="lazy">
+                        {{else}}
+                        <div class="category-placeholder">
+                            <i class="fas fa-folder"></i>
+                        </div>
+                        {{/if}}
+                        <div class="category-overlay">
+                            <span class="product-count">{{productCount}} products</span>
+                        </div>
+                    </div>
+                    
+                    <div class="category-content">
+                        <h3 class="category-name">{{name}}</h3>
+                        {{#if description}}
+                        <p class="category-description">{{truncate description 80}}</p>
+                        {{/if}}
+                        
+                        {{#if children}}
+                        <div class="subcategories">
+                            <p class="subcategories-label">Subcategories:</p>
+                            <div class="subcategory-tags">
+                                {{#each children}}
+                                <a href="/categories/{{slug}}" class="subcategory-tag">
+                                    {{name}} ({{productCount}})
+                                </a>
+                                {{/each}}
+                            </div>
+                        </div>
+                        {{/if}}
+                    </div>
+                </a>
+                
+                <div class="category-actions">
+                    <a href="/products?category={{slug}}" class="btn btn-outline btn-sm">
+                        <i class="fas fa-boxes"></i>
+                        View Products
+                    </a>
+                    <a href="/categories/{{slug}}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-arrow-right"></i>
+                        Explore
+                    </a>
+                </div>
+            </div>
+            {{/each}}
+        </div>
+        
+        {{#if childCategories}}
+        <!-- Standalone Subcategories (without parent) -->
+        <div class="subcategories-section">
+            <h2 class="section-title">
+                <i class="fas fa-sitemap"></i>
+                Other Categories
+            </h2>
+            <div class="subcategories-grid">
+                {{#each categories}}
+                {{#if parent}}
+                <div class="subcategory-card">
+                    <a href="/categories/{{slug}}" class="subcategory-link">
+                        <div class="subcategory-image">
+                            {{#if image.url}}
+                            <img src="{{image.url}}" alt="{{image.alt}}" loading="lazy">
+                            {{else}}
+                            <div class="subcategory-placeholder">
+                                <i class="fas fa-folder-open"></i>
+                            </div>
+                            {{/if}}
+                        </div>
+                        <div class="subcategory-content">
+                            <h4 class="subcategory-name">{{name}}</h4>
+                            <p class="subcategory-parent">in {{parent.name}}</p>
+                            <span class="product-count">{{productCount}} products</span>
+                        </div>
+                    </a>
+                </div>
+                {{/if}}
+                {{/each}}
+            </div>
+        </div>
+        {{/if}}
+        
+        {{else}}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-tags"></i>
+            </div>
+            <h3>No Categories Available</h3>
+            <p>We're working on adding product categories. Please check back soon!</p>
+            <a href="/products" class="btn btn-primary">
+                <i class="fas fa-boxes"></i>
+                View All Products
+            </a>
+        </div>
+        {{/if}}
+    </div>
+</div>
+
+<!-- Popular Categories -->
+<div class="popular-categories-section">
+    <div class="container">
+        <h2 class="section-title">
+            <i class="fas fa-fire"></i>
+            Popular Categories
+        </h2>
+        <div class="popular-categories-list">
+            {{#each (take categories 6)}}
+            {{#if (gt productCount 0)}}
+            <a href="/categories/{{slug}}" class="popular-category-item">
+                <span class="category-name">{{name}}</span>
+                <span class="product-count">{{productCount}}</span>
+            </a>
+            {{/if}}
+            {{/each}}
+        </div>
+    </div>
+</div>
+
+{{#section 'scripts'}}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add hover effects to category cards
+    const categoryCards = document.querySelectorAll('.category-card');
+    
+    categoryCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.classList.add('hovered');
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.classList.remove('hovered');
+        });
+    });
+    
+    // Lazy loading for images
+    if ('IntersectionObserver' in window) {
+        const imageObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const img = entry.target;
+                    img.src = img.dataset.src || img.src;
+                    img.classList.remove('lazy');
+                    imageObserver.unobserve(img);
+                }
+            });
+        });
+        
+        document.querySelectorAll('img[loading="lazy"]').forEach(img => {
+            imageObserver.observe(img);
+        });
+    }
+});
+</script>
+{{/section}}

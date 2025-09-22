@@ -1,0 +1,268 @@
+{{#section 'head'}}
+<link rel="stylesheet" href="/css/admin.css">
+<script src="/js/admin-global.js"></script>
+{{/section}}
+
+<div class="admin-layout">
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" id="mobileToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    {{> admin-sidebar isCategories=true}}
+
+    <!-- Admin Main Content -->
+    <div class="admin-main">
+        <div class="admin-header">
+            <div class="header-left">
+                <h1>
+                    <i class="fas fa-plus"></i>
+                    Add Category
+                </h1>
+                <p class="header-subtitle">Create a new product category</p>
+            </div>
+            <div class="admin-actions">
+                <a href="/admin/categories" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Categories
+                </a>
+                <div class="admin-user">
+                    <a href="/auth/logout" class="btn btn-sm btn-outline">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-content">
+            {{#if errors}}
+            <div class="alert alert-danger">
+                <ul class="mb-0">
+                    {{#each errors}}
+                    <li>{{msg}}</li>
+                    {{/each}}
+                </ul>
+            </div>
+            {{/if}}
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>
+                        <i class="fas fa-tag"></i>
+                        Category Information
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form action="/admin/categories" method="POST" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <!-- Basic Information -->
+                                <div class="form-section">
+                                    <h4>Basic Information</h4>
+                                    
+                                    <div class="form-group">
+                                        <label for="name" class="required">Category Name</label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="name" 
+                                               name="name" 
+                                               value="{{formData.name}}" 
+                                               required>
+                                        <small class="form-text text-muted">Enter a descriptive name for this category</small>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="description">Description</label>
+                                        <textarea class="form-control" 
+                                                  id="description" 
+                                                  name="description" 
+                                                  rows="3">{{formData.description}}</textarea>
+                                        <small class="form-text text-muted">Optional description for this category</small>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="parent">Parent Category</label>
+                                        <select class="form-control" id="parent" name="parent">
+                                            <option value="">No Parent (Root Category)</option>
+                                            {{#each parentCategories}}
+                                            <option value="{{_id}}" {{#if (eq _id ../formData.parent)}}selected{{/if}}>
+                                                {{name}}
+                                            </option>
+                                            {{/each}}
+                                        </select>
+                                        <small class="form-text text-muted">Select a parent category to create a subcategory</small>
+                                    </div>
+                                </div>
+
+                                <!-- SEO Settings -->
+                                <div class="form-section">
+                                    <h4>SEO Settings</h4>
+                                    
+                                    <div class="form-group">
+                                        <label for="metaTitle">Meta Title</label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="metaTitle" 
+                                               name="metaTitle" 
+                                               value="{{formData.metaTitle}}" 
+                                               maxlength="60">
+                                        <small class="form-text text-muted">Recommended: 50-60 characters</small>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="metaDescription">Meta Description</label>
+                                        <textarea class="form-control" 
+                                                  id="metaDescription" 
+                                                  name="metaDescription" 
+                                                  rows="3" 
+                                                  maxlength="160">{{formData.metaDescription}}</textarea>
+                                        <small class="form-text text-muted">Recommended: 150-160 characters</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <!-- Category Image -->
+                                <div class="form-section">
+                                    <h4>Category Image</h4>
+                                    
+                                    <div class="form-group">
+                                        <label for="image">Upload Image</label>
+                                        <input type="file" 
+                                               class="form-control-file" 
+                                               id="image" 
+                                               name="image" 
+                                               accept="image/*">
+                                        <small class="form-text text-muted">Recommended: 400x400px, JPG or PNG</small>
+                                    </div>
+
+                                    <div class="image-preview" id="imagePreview" style="display: none;">
+                                        <img id="previewImg" src="" alt="Preview" style="max-width: 100%; height: auto; border-radius: 4px;">
+                                    </div>
+                                </div>
+
+                                <!-- Settings -->
+                                <div class="form-section">
+                                    <h4>Settings</h4>
+                                    
+                                    <div class="form-group">
+                                        <label for="sortOrder">Sort Order</label>
+                                        <input type="number" 
+                                               class="form-control" 
+                                               id="sortOrder" 
+                                               name="sortOrder" 
+                                               value="{{formData.sortOrder}}" 
+                                               min="0">
+                                        <small class="form-text text-muted">Lower numbers appear first</small>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <div class="form-check">
+                                            <input class="form-check-input" 
+                                                   type="checkbox" 
+                                                   id="isActive" 
+                                                   name="isActive" 
+                                                   {{#if (ne formData.isActive 'off')}}checked{{/if}}>
+                                            <label class="form-check-label" for="isActive">
+                                                Active
+                                            </label>
+                                        </div>
+                                        <small class="form-text text-muted">Only active categories are visible to customers</small>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <div class="form-check">
+                                            <input class="form-check-input" 
+                                                   type="checkbox" 
+                                                   id="isFeatured" 
+                                                   name="isFeatured" 
+                                                   {{#if formData.isFeatured}}checked{{/if}}>
+                                            <label class="form-check-label" for="isFeatured">
+                                                Featured
+                                            </label>
+                                        </div>
+                                        <small class="form-text text-muted">Featured categories appear prominently</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i>
+                                Create Category
+                            </button>
+                            <a href="/admin/categories" class="btn btn-secondary">
+                                <i class="fas fa-times"></i>
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{#section 'scripts'}}
+<script>
+// Mobile sidebar functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const mobileToggle = document.getElementById('mobileToggle');
+    const adminSidebar = document.getElementById('adminSidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    function toggleSidebar() {
+        adminSidebar.classList.toggle('show');
+        sidebarOverlay.classList.toggle('show');
+        document.body.style.overflow = adminSidebar.classList.contains('show') ? 'hidden' : '';
+    }
+
+    if (mobileToggle) {
+        mobileToggle.addEventListener('click', toggleSidebar);
+    }
+
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener('click', toggleSidebar);
+    }
+
+    // Close sidebar on window resize if larger screen
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 992) {
+            adminSidebar.classList.remove('show');
+            sidebarOverlay.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+    });
+});
+
+// Image preview functionality
+document.getElementById('image').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    } else {
+        preview.style.display = 'none';
+    }
+});
+
+// Auto-generate meta title from category name if empty
+document.getElementById('name').addEventListener('blur', function() {
+    const metaTitle = document.getElementById('metaTitle');
+    if (!metaTitle.value && this.value) {
+        metaTitle.value = this.value;
+    }
+});
+</script>
+{{/section}}
